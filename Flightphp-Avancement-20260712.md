@@ -13,7 +13,7 @@
 | ETU 2 (numéro étudiant du membre 2) |4012 |
 | Contexte choisi (gargote, papeterie, autre) | Bibliotheque |
 | Nom du projet | Boky |
-| Adresse du dépôt Git | … |
+| Adresse du dépôt Git | https://github.com/Angolatiana2006/4012-4154-BOKY.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -23,8 +23,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | Termine | … |
+| 1 | Organisation du binôme | Termine | 07-12-2026 |
+| 2 | Environnement installé | Termine | 07-12-2026 |
 | 3 | Premier « Hello » avec Flight | En cours | … |
 | 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
 | 5 | Modèle de données et base SQLite | En cours | … |
@@ -38,8 +38,8 @@
 ## Étape 1 : Organisation du binôme
 
 - [x] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
+- [X] Dépôt Git partagé créé, les deux membres y ont accès
+- [X] `.gitignore` en place (au minimum `vendor/`)
 - [ ] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
@@ -97,8 +97,8 @@ la route.php voit dans l url envoye /uri et passe vers son controller et va dans
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [x] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [X] Base SQLite créée à partir des scripts
+- [X] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
