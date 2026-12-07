@@ -1,16 +1,13 @@
+# Dépendances
 /vendor/
-/composer.lock
-/.vscode/
-/.vagrant/
-/.runway-creds.json
-/app/config/config.php
-/.env
-/database.sqlite
-/app/cache/*
-!/app/cache/.gitkeep
-/app/log/*
-!/app/log/.gitkeep
-/.phpunit.result.cache
-/phpunit.xml
-/coverage/
-/clover.xml
+
+# Base de données locale
+/database/*.sqlite
+/database/*.sqlite-journal
+
+# Fichiers d'environnement
+.env
+
+# Logs et caches
+/app/log/
+/app/cache/
