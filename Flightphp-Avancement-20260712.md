@@ -3,8 +3,7 @@
 > Fichier à remplir au fil du projet et à rendre au format Markdown.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
 
-## Identité du binôme
-
+## Identité du binôm
 | Champ | Valeur |
 |---|---|
 | Membre 1 (nom, prénom) | … |
