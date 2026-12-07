@@ -3,15 +3,16 @@
 > Fichier à remplir au fil du projet et à rendre au format Markdown.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
 
-## Identité du binôm
+## Identité du binôme
+
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
+| Membre 1 (nom, prénom) | Angolatiana2006 |
+| ETU 1 (numéro étudiant du membre 1) | 4154|
+| Membre 2 (nom, prénom) | RAZAFINDRABE laureen28 |
+| ETU 2 (numéro étudiant du membre 2) |4012 |
+| Contexte choisi (gargote, papeterie, autre) | Bibliotheque |
+| Nom du projet | Boky |
 | Adresse du dépôt Git | … |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -23,20 +24,20 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | À faire | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 2 | Environnement installé | Termine | … |
+| 3 | Premier « Hello » avec Flight | En cours | … |
+| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
+| 5 | Modèle de données et base SQLite | En cours | … |
+| 6 | Première entité de bout en bout (clients) | En cours | … |
+| 7 | Authentification et rôles | Termine | … |
+| 8 | Maquettes et retours visuels | Termine | … |
+| 9 | Jalon de fin de séance | Bloque | … |
 
 ---
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
+- [x] Contexte et nom du projet choisis
 - [ ] Dépôt Git partagé créé, les deux membres y ont accès
 - [ ] `.gitignore` en place (au minimum `vendor/`)
 - [ ] Règles de travail écrites (branches, messages de commit)
@@ -49,10 +50,10 @@
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : 8)
+- [x] Composer installé (version : …)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -60,28 +61,27 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
+- [x] FlightPHP installé
 - [ ] Une première route répond dans le navigateur
 - [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
 - [ ] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
-
-…
+la route.php voit dans l url envoye /uri et passe vers son controller et va dans model et le model lit dans la base , ensuite le controller envoie les reponses vers vue
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Cahier des charges lu par les deux membres
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| … | non connecte, afaka mijerijery, afaka mividy| bibliothequaire | afaka mampiditra boky vaovao, manala boky, manisy promotion | mahita ny retraretra mahita ny etat financiere, stock (tableau de bord) |
 
 **Pistes de recherche traitées :**
 
@@ -93,10 +93,10 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
 - [ ] Base SQLite créée à partir des scripts
 - [ ] Connexion PDO fonctionnelle
 
@@ -144,10 +144,10 @@
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
 
