@@ -3,55 +3,155 @@
 {% block title %}Tableau de bord - Bibliothécaire{% endblock %}
 
 {% block content %}
-<div style="max-width: 1000px; margin: 0 auto;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
-        <h2 style="margin: 0;">Gestion des Commandes</h2>
-        <a href="/bibliothecaire/add-order" class="btn-primary" style="text-decoration: none; padding: 10px 20px; width: auto;">+ Nouvelle Vente sur place</a>
-    </div>
+<div style="max-width: 1300px; margin: 0 auto; display: flex; gap: 30px; align-items: flex-start;">
+    
+    <!-- SIDEBAR FILTRES (Gauche) -->
+    <aside style="width: 280px; flex-shrink: 0; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: sticky; top: 20px;">
+        <form action="/bibliothecaire" method="GET">
+            <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">Filtres</h3>
 
-    {% if app.request.query.get('success') %}
-        <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399;">
-            Vente enregistrée avec succès !
+            <!-- Recherche -->
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="font-size: 13px;">Recherche (Client ou #ID)</label>
+                <input type="text" name="search" value="{{ filters.search }}" placeholder="Jean Dupont ou 12..." style="padding: 8px 12px; font-size: 14px;">
+            </div>
+
+            <!-- Statut -->
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="font-size: 13px;">Statut de Commande</label>
+                <select name="statut_id" style="padding: 8px 12px; font-size: 14px;">
+                    <option value="">Tous les statuts</option>
+                    {% for statut in statuses %}
+                        <option value="{{ statut.id }}" {{ filters.statut_id == statut.id ? 'selected' : '' }}>{{ statut.libelle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Mode -->
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="font-size: 13px;">Mode d'achat</label>
+                <select name="mode_achat" style="padding: 8px 12px; font-size: 14px;">
+                    <option value="">Tous les modes</option>
+                    <option value="en_ligne" {{ filters.mode_achat == 'en_ligne' ? 'selected' : '' }}>En ligne</option>
+                    <option value="sur_place" {{ filters.mode_achat == 'sur_place' ? 'selected' : '' }}>Sur place</option>
+                </select>
+            </div>
+
+            <input type="hidden" name="sort" value="{{ filters.sort }}">
+
+            <button type="submit" class="btn-primary" style="padding: 10px; font-size: 14px;">Appliquer</button>
+            <a href="/bibliothecaire" style="display: block; text-align: center; margin-top: 15px; font-size: 13px; color: var(--text-muted); text-decoration: none;">Réinitialiser</a>
+        </form>
+    </aside>
+
+    <!-- CONTENU (Droite) -->
+    <div style="flex: 1;">
+        
+        <!-- En-tête avec Titre + Bouton + TRI -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
+            <div>
+                <h2 style="margin: 0 0 10px 0;">Gestion des Commandes</h2>
+                <!-- Formulaire de Tri -->
+                <form action="/bibliothecaire" method="GET" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <input type="hidden" name="search" value="{{ filters.search }}">
+                    <input type="hidden" name="statut_id" value="{{ filters.statut_id }}">
+                    <input type="hidden" name="mode_achat" value="{{ filters.mode_achat }}">
+                    
+                    <label for="sort" style="font-size: 14px; color: var(--text-muted);">Filtrer par :</label>
+                    <select name="sort" id="sort" onchange="this.form.submit()" style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; cursor: pointer;">
+                        <option value="date_desc" {{ filters.sort == 'date_desc' ? 'selected' : '' }}>Date (Plus récent)</option>
+                        <option value="date_asc" {{ filters.sort == 'date_asc' ? 'selected' : '' }}>Date (Plus ancien)</option>
+                        <option value="total_desc" {{ filters.sort == 'total_desc' ? 'selected' : '' }}>Total (Décroissant)</option>
+                        <option value="total_asc" {{ filters.sort == 'total_asc' ? 'selected' : '' }}>Total (Croissant)</option>
+                        <option value="id_asc" {{ filters.sort == 'id_asc' ? 'selected' : '' }}>ID (Croissant)</option>
+                        <option value="id_desc" {{ filters.sort == 'id_desc' ? 'selected' : '' }}>ID (Décroissant)</option>
+                    </select>
+                </form>
+            </div>
+            
+            <a href="/bibliothecaire/add-order" class="btn-primary" style="text-decoration: none; padding: 10px 20px; width: auto;">+ Nouvelle Vente sur place</a>
         </div>
-    {% endif %}
 
-    <div style="background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden;">
-        <table style="width: 100%; border-collapse: collapse;">
-            <thead style="background: #F9FAFB; border-bottom: 1px solid var(--border);">
-                <tr>
-                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">ID</th>
-                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Client</th>
-                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Date</th>
-                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Mode</th>
-                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Total</th>
-                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Statut</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for commande in commandes %}
-               <tr style="border-bottom: 1px solid var(--border); cursor: pointer;" onclick="window.location='/bibliothecaire/facture/{{ commande.id }}'">
-                    <td style="padding: 15px; font-weight: 600;">#{{ commande.id }}</td>
-                    <td style="padding: 15px;">{{ commande.nom_client }}</td>
-                    <td style="padding: 15px; color: var(--text-muted); font-size: 14px;">{{ commande.date_creation|date("d/m/Y H:i") }}</td>
-                    <td style="padding: 15px;">
-                        {% if commande.mode_achat == 'en_ligne' %}
-                            <span style="background: #E0F2FE; color: #0369A1; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">En ligne</span>
-                        {% else %}
-                            <span style="background: #FEF3C7; color: #B45309; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">Sur place</span>
-                        {% endif %}
-                    </td>
-                    <td style="padding: 15px; font-weight: 700; color: var(--accent);">{{ commande.total|number_format(0, ',', ' ') }} Ar</td>
-                    <td style="padding: 15px;">
-                        <span style="background: #F3F4F6; padding: 4px 8px; border-radius: 4px; font-size: 12px;">{{ commande.statut }}</span>
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="6" style="padding: 30px; text-align: center; color: var(--text-muted);">Aucune commande pour le moment.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        {% if app.request.query.get('success') %}
+            <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399;">Opération effectuée avec succès !</div>
+        {% endif %}
+        {% if app.request.query.get('error') == 'not_paid' %}
+            <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171;">Impossible d'expédier une commande qui n'est pas "Payée".</div>
+        {% endif %}
+
+        <div style="background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead style="background: #F9FAFB; border-bottom: 1px solid var(--border);">
+                    <tr>
+                        <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">ID</th>
+                        <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Client</th>
+                        <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Date</th>
+                        <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Mode</th>
+                        <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Total</th>
+                        <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Statut</th>
+                        <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for commande in commandes %}
+                   <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 15px; font-weight: 600;">#{{ commande.id }}</td>
+                        <td style="padding: 15px;">{{ commande.nom_client }}</td>
+                        <td style="padding: 15px; color: var(--text-muted); font-size: 14px;">{{ commande.date_creation|date("d/m/Y H:i") }}</td>
+                        <td style="padding: 15px;">
+                            {% if commande.mode_achat == 'en_ligne' %}
+                                <span style="background: #E0F2FE; color: #0369A1; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">En ligne</span>
+                            {% else %}
+                                <span style="background: #FEF3C7; color: #B45309; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">Sur place</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 15px; font-weight: 700; color: var(--accent);">{{ commande.total|number_format(0, ',', ' ') }} Ar</td>
+                        <td style="padding: 15px;">
+                            <span style="background: #F3F4F6; padding: 4px 8px; border-radius: 4px; font-size: 12px;">{{ commande.statut }}</span>
+                        </td>
+                        <td style="padding: 15px; display: flex; gap: 10px;">
+                            <!-- Bouton Facture (toujours visible) -->
+                            <a href="/bibliothecaire/facture/{{ commande.id }}" style="color: #0369A1; font-size: 13px; font-weight: 600; text-decoration: none;">Facture</a>
+                            
+                            <!-- Bouton Expédier (uniquement si Payée) -->
+                            {% if commande.statut == 'Payée' %}
+                                <a href="/bibliothecaire/expedier/{{ commande.id }}" style="color: #065F46; font-size: 13px; font-weight: 600; text-decoration: none;" onclick="return confirm('Confirmer l\'expédition de la commande #{{ commande.id }} ?');">Expédier</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="padding: 30px; text-align: center; color: var(--text-muted);">Aucune commande ne correspond à vos critères.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+                <!-- Pagination -->
+        {% if totalPages > 1 %}
+        <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px;">
+            <!-- Bouton Précédent -->
+            {% if currentPage > 1 %}
+                <a href="/bibliothecaire?page={{ currentPage - 1 }}&search={{ filters.search }}&statut_id={{ filters.statut_id }}&mode_achat={{ filters.mode_achat }}&sort={{ filters.sort }}" 
+                   style="padding: 8px 15px; background: #fff; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; color: var(--text-main); font-size: 14px;">
+                    &laquo; Précédent
+                </a>
+            {% endif %}
+
+            <!-- Indicateur de page -->
+            <span style="font-size: 14px; color: var(--text-muted);">
+                Page {{ currentPage }} sur {{ totalPages }} ({{ totalCommandes }} commandes)
+            </span>
+
+            <!-- Bouton Suivant -->
+            {% if currentPage < totalPages %}
+                <a href="/bibliothecaire?page={{ currentPage + 1 }}&search={{ filters.search }}&statut_id={{ filters.statut_id }}&mode_achat={{ filters.mode_achat }}&sort={{ filters.sort }}" 
+                   style="padding: 8px 15px; background: #fff; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; color: var(--text-main); font-size: 14px;">
+                    Suivant &raquo;
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

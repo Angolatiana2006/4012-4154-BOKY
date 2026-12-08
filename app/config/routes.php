@@ -100,6 +100,12 @@ Flight::route('GET /bibliothecaire/facture/@id', function($id) {
     $controller->showFacture($id);
 });
 
+Flight::route('GET /bibliothecaire/expedier/@id', function($id) {
+    AuthMiddleware::requireRole(3);
+    $controller = Flight::make(BibliothecaireController::class);
+    $controller->expedier($id);
+});
+
 // --- ROUTES VISITEURS / CLIENTS (role_id = 4) ---
 Flight::route('GET /livre/@id', [VisiteurController::class, 'details']);
 Flight::route('GET /livre/@id/commander', [VisiteurController::class, 'commande']);
