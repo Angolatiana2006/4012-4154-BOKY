@@ -1,0 +1,70 @@
+{% extends "layout.twig" %}
+
+{% block title %}Mon Panier{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2 style="margin: 0;">Votre Panier</h2>
+        <a href="/visiteur" style="text-decoration: none; color: #666; font-size: 14px;">← Continuer mes achats</a>
+    </div>
+
+    <div style="background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead style="background: #F9FAFB; border-bottom: 1px solid var(--border);">
+                <tr>
+                    <th style="padding: 15px; text-align: left;">Livre</th>
+                    <th style="padding: 15px; text-align: left;">Quantité</th>
+                    <th style="padding: 15px; text-align: left;">Prix Unitaire</th>
+                    <th style="padding: 15px; text-align: left;">Total</th>
+                    <th style="padding: 15px; text-align: center;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {# BOUCLE SUR LES ARTICLES DU PANIER #}
+                {% for item in panier %}
+                <tr style="border-bottom: 1px solid var(--border);">
+                    <td style="padding: 15px; display: flex; align-items: center; gap: 15px;">
+                        <img src="{{ item.image_couverture|default('https://via.placeholder.com/50x70?text=?') }}" 
+                             style="width: 50px; height: 70px; object-fit: cover; border-radius: 4px;">
+                        <div>
+                            <div style="font-weight: 600;">{{ item.titre }}</div>
+                            <div style="font-size: 12px; color: var(--text-muted);">{{ item.auteur_nom }}</div>
+                        </div>
+                    </td>
+                    <td style="padding: 15px; font-weight: 600;">{{ item.quantite }}</td>
+                    
+                    <!-- Attention : on utilise bien prix_unitaire_achat ici -->
+                    <td style="padding: 15px; color: var(--text-muted);">{{ item.prix_unitaire_achat }} Ar</td>
+                    
+                    <!-- Calcul du total pour la ligne -->
+                    <td style="padding: 15px; font-weight: 700; color: var(--accent);">{{ item.prix_unitaire_achat * item.quantite }} Ar</td>
+                    
+                    <td style="padding: 15px; text-align: center;">
+                        <!-- On supprime via l'ID de la ligne (item_id) -->
+                        <a href="/panier/supprimer/{{ item.item_id }}" 
+                           style="background: #FEE2E2; color: #991B1B; padding: 8px 12px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600;">
+                            Annuler
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="padding: 30px; text-align: center; color: var(--text-muted);">Votre panier est vide.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+  
+    <div style="margin-top: 20px; text-align: right; padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+        <span style="font-size: 16px; color: var(--text-muted); margin-right: 15px;">Total à payer :</span>
+        <span style="font-size: 24px; font-weight: 700; color: var(--accent);">{{ total }} Ar</span>
+        <br><br>
+        <a href="/commander/valider" class="btn-primary" style="display: inline-block; width: auto; padding: 12px 30px; text-decoration: none; text-align: center;">Valider la commande</a>
+    </div>
+
+</div>
+{% endblock %}

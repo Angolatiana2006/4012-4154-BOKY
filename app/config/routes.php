@@ -72,3 +72,6 @@ Flight::route('GET /bibliothecaire/facture/@id', function($id) {
 });
 
 Flight::route('GET /livre/@id', [VisiteurController::class, 'details']);
+Flight::route('GET /livre/@id/commander', [VisiteurController::class, 'commande']);
+Flight::route('GET /panier', [VisiteurController::class, 'panier']);
+Flight::route('GET /panier/supprimer/@id', [VisiteurController::class, 'supprimerDuPanier']);

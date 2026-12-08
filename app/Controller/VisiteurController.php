@@ -84,4 +84,107 @@ class VisiteurController {
             die("Erreur de base de données : " . $e->getMessage());
         }
     }
+
+        public function commande($id) {
+        try {
+            
+            $order = $this->db->fetchRow("SELECT id FROM orders WHERE mode_achat = 'en_ligne' AND total = 0 OR id IN (SELECT order_id FROM order_items) ORDER BY id DESC LIMIT 1");
+            
+           
+            $order_id = $order ? $order['id'] : null;
+
+            if (!$order_id) {
+                $this->db->runQuery("INSERT INTO orders (total, mode_achat) VALUES (0, 'en_ligne')");
+                $order_id = $this->db->lastInsertId();
+            }
+
+          
+            $item = $this->db->fetchRow(
+                "SELECT * FROM order_items WHERE order_id = ? AND book_id = ?", 
+                [$order_id, $id]
+            );
+
+            $livre = $this->db->fetchRow("SELECT prix FROM books WHERE id = ?", [$id]);
+
+            if ($item) {
+              
+                $this->db->runQuery(
+                    "UPDATE order_items SET quantite = quantite + 1 WHERE id = ?", 
+                    [$item['id']]
+                );
+            } else {
+               
+                $this->db->runQuery(
+                    "INSERT INTO order_items (order_id, book_id, quantite, prix_unitaire_achat) VALUES (?, ?, 1, ?)", 
+                    [$order_id, $id, $livre['prix']]
+                );
+            }
+
+           
+            $total = $this->db->fetchRow(
+                "SELECT SUM(quantite * prix_unitaire_achat) as total FROM order_items WHERE order_id = ?", 
+                [$order_id]
+            );
+            $this->db->runQuery(
+                "UPDATE orders SET total = ? WHERE id = ?", 
+                [$total['total'] ?? 0, $order_id]
+            );
+
+            $this->app->redirect('/panier');
+
+        } catch (\Exception $e) {
+            die("Erreur : " . $e->getMessage());
+        }
+    }
+
+        public function panier() {
+        $panier = [];
+        $total = 0;
+
+       
+        $order = $this->db->fetchRow("SELECT id, total FROM orders ORDER BY id DESC LIMIT 1");
+        
+        if ($order) {
+            $order_id = $order['id'];
+            $total = $order['total'];
+
+  
+            $sql = "SELECT oi.id as item_id, oi.quantite, oi.prix_unitaire_achat, b.*, a.nom AS auteur_nom 
+                    FROM order_items oi 
+                    JOIN books b ON oi.book_id = b.id 
+                    JOIN auteurs a ON b.auteur_id = a.id
+                    WHERE oi.order_id = ?";
+            $panier = $this->db->fetchAll($sql, [$order_id]);
+        }
+
+        $this->app->render('visiteur/commande.twig', [
+            'panier' => $panier,
+            'total' => $total
+        ]);
+    }
+
+  
+        public function supprimerDuPanier($id) {
+      
+        $order = $this->db->fetchRow("SELECT id FROM orders ORDER BY id DESC LIMIT 1");
+        
+        if ($order) {
+            $order_id = $order['id'];
+
+          
+            $this->db->runQuery("DELETE FROM order_items WHERE id = ?", [$id]);
+
+            
+            $total = $this->db->fetchRow(
+                "SELECT SUM(quantite * prix_unitaire_achat) as total FROM order_items WHERE order_id = ?", 
+                [$order_id]
+            );
+            $this->db->runQuery(
+                "UPDATE orders SET total = ? WHERE id = ?", 
+                [$total['total'] ?? 0, $order_id]
+            );
+        }
+        
+        $this->app->redirect('/panier');
+    }
 }
