@@ -75,3 +75,7 @@ Flight::route('GET /livre/@id', [VisiteurController::class, 'details']);
 Flight::route('GET /livre/@id/commander', [VisiteurController::class, 'commande']);
 Flight::route('GET /panier', [VisiteurController::class, 'panier']);
 Flight::route('GET /panier/supprimer/@id', [VisiteurController::class, 'supprimerDuPanier']);
+Flight::route('GET /commander/valider', [VisiteurController::class, 'validerCommande']);
+Flight::route('GET /commande/succes', function() {
+    Flight::render('visiteur/succesCommande.twig');
+});

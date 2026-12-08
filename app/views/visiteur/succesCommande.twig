@@ -1,0 +1,22 @@
+{% extends "layout.twig" %}
+
+{% block title %}Commande réussie{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 4rem auto; text-align: center; background: #fff; padding: 3rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+    
+   
+    <div style="width: 80px; height: 80px; background: #D1FAE5; color: #10B981; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 40px;">
+        ✓
+    </div>
+
+    <h1 style="color: #1A1A1A; margin-bottom: 10px;">Merci pour votre commande !</h1>
+    <p style="color: #666; font-size: 16px; margin-bottom: 30px;">
+        Votre commande a bien été enregistrée. Un bibliothécaire va la préparer très prochainement.
+    </p>
+
+    <a href="/visiteur" class="btn-primary" style="display: inline-block; padding: 12px 30px; text-decoration: none; border-radius: 8px;">
+        Retour au catalogue
+    </a>
+</div>
+{% endblock %}

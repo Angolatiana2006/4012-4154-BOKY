@@ -187,4 +187,27 @@ class VisiteurController {
         
         $this->app->redirect('/panier');
     }
+
+        public function validerCommande() {
+     
+        $order = $this->db->fetchRow("SELECT id FROM orders ORDER BY id DESC LIMIT 1");
+        
+        if ($order) {
+            $order_id = $order['id'];
+
+          
+            $historique = $this->db->fetchRow("SELECT * FROM order_history WHERE order_id = ?", [$order_id]);
+            if ($historique) {
+                $this->db->runQuery("UPDATE order_history SET status_id = 2 WHERE order_id = ?", [$order_id]);
+            } else {
+                $this->db->runQuery("INSERT INTO order_history (order_id, status_id) VALUES (?, 2)", [$order_id]);
+            }
+
+            
+            unset($_SESSION['order_id']);
+        }
+
+       
+        $this->app->redirect('/commande/succes');
+    }
 }
