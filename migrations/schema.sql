@@ -43,7 +43,8 @@ CREATE TABLE users (
 CREATE TABLE clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
-    email TEXT UNIQUE,
+    email TEXT UNIQUE NOT NULL, -- L'email devient obligatoire pour se connecter
+    password TEXT NOT NULL,     -- <-- LA LIGNE À AJOUTER
     telephone TEXT,
     adresse TEXT,
     date_inscription DATETIME DEFAULT CURRENT_TIMESTAMP
