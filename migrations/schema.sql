@@ -40,11 +40,12 @@ CREATE TABLE users (
 );
 
 -- 6. Table des clients (Visiteurs, inscription optionnelle)
+DROP TABLE IF EXISTS clients;
 CREATE TABLE clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
-    email TEXT UNIQUE NOT NULL, -- L'email devient obligatoire pour se connecter
-    password TEXT NOT NULL,     -- <-- LA LIGNE À AJOUTER
+    email TEXT UNIQUE DEFAULT 'temp@gmail.com', -- L'email devient obligatoire pour se connecter
+    password TEXT NOT NULL DEFAULT 'temp',     -- <-- LA LIGNE À AJOUTER
     telephone TEXT,
     adresse TEXT,
     date_inscription DATETIME DEFAULT CURRENT_TIMESTAMP

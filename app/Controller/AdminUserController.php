@@ -22,6 +22,11 @@ class AdminUserController
         $this->app->render('admin/user_create.twig');
     }
 
+    public function index() {
+        $this->app->render('admin/dashboard.twig');
+    }
+
+
     public function create()
     {
         $nom = $this->app->request()->data->nom;

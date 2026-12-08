@@ -29,7 +29,7 @@ return [
         'dbname' => '',
         'user' => '',
         'password' => '',
-        'file_path' => '/home/angolatiana/Documents/4012-4154-BOKY/database/biblio.sqlite',
+        'file_path' => __DIR__.'/../../database/biblio.sqlite',
         'charset' => 'utf8mb4',
     ],
     'session' => [

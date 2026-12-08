@@ -4,6 +4,9 @@ use App\Controller\AuthController;
 use App\Middleware\AuthMiddleware;
 use App\Controller\RegisterController;
 use App\Controller\AdminUserController; // <-- Ajoute cette ligne
+use App\Controller\GestionnaireController; // <-- Ajoute cette ligne
+use App\Controller\BibliothequaireController; // <-- Ajoute cette ligne
+use App\Controller\VisiteurController;
 
 
 // Route par défaut (racine du site)
@@ -16,6 +19,10 @@ Flight::route('POST /login', [AuthController::class, 'login']);
 Flight::route('GET /register', [RegisterController::class, 'showRegister']);
 Flight::route('POST /register', [RegisterController::class, 'register']);
 Flight::route('GET /logout', [AuthController::class, 'logout']);
+Flight::route('GET /visiteur', [VisiteurController::class, 'index']);
+Flight::route('GET /admin', [AdminUserController::class, 'index']);
+Flight::route('GET /gestionnaire', [GestionnaireController::class, 'index']);
+Flight::route('GET /bibliothecaire', [BibliothequaireController::class, 'index']);
 
 // --- ROUTES PROTÉGÉES ---
 
@@ -50,8 +57,3 @@ Flight::route('POST /admin/users/create', function() {
 });
 
 // --- ROUTES CLIENTS (role_id = 4) ---
-Flight::route('GET /catalogue', function() {
-    $db = Flight::db();
-    $books = $db->fetchAll("SELECT b.*, a.nom AS auteur_nom FROM books b JOIN auteurs a ON b.auteur_id = a.id");
-    Flight::render('client/catalogue.twig', ['books' => $books]);
-});
