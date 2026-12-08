@@ -1,0 +1,128 @@
+{% extends "layout.twig" %}
+
+{% block title %}Nouvelle Vente - Bibliothèque{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: 30px; max-width: 1000px; margin: 0 auto; align-items: flex-start;">
+    
+    <!-- Colonne Formulaire -->
+    <div class="auth-container wide" style="flex: 1; max-width: 100%;">
+        <div class="header-title">Nouvelle Vente <span>Sur Place</span></div>
+
+        <form action="/bibliothecaire/add-order" method="POST" id="order-form">
+            <div class="form-group">
+                <label for="nom_client">Nom du client</label>
+                <input type="text" id="nom_client" name="nom_client" required placeholder="Ex: Jean Dupont">
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
+            <h4 style="margin-top: 0;">Livres commandés</h4>
+
+            <div id="items-container">
+                <div class="item-row" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <select name="book_id[]" class="book-select" required style="flex: 2; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+                        <option value="" disabled selected>-- Choisir un livre --</option>
+                        {% for book in books %}
+                            <option value="{{ book.id }}" data-prix="{{ book.prix }}" data-titre="{{ book.titre }}">
+                                {{ book.titre }} (Stock: {{ book.stock_actuel }}) - {{ book.prix|number_format(0, ',', ' ') }} Ar
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="quantite[]" class="qty-input" value="1" min="1" required style="flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+                    <button type="button" class="btn-remove" style="background: #FEE2E2; color: #991B1B; border: none; border-radius: 8px; padding: 0 15px; cursor: pointer;">X</button>
+                </div>
+            </div>
+
+            <button type="button" id="add-item" style="background: #F3F4F6; border: 1px solid var(--border); padding: 10px 15px; border-radius: 8px; cursor: pointer; margin-bottom: 20px;">
+                + Ajouter un autre livre
+            </button>
+
+            <button type="submit" class="btn-primary">Enregistrer la vente</button>
+        </form>
+
+        <a href="/bibliothecaire" class="back-link" style="display:block; margin-top:20px;">Retour au tableau de bord</a>
+    </div>
+
+    <!-- Colonne Facture -->
+    <div style="flex: 1; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); position: sticky; top: 20px;">
+        <h3 style="margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 10px;">Facture Provisoire</h3>
+        <div id="facture-lines" style="margin-bottom: 20px; min-height: 100px;">
+            <p style="color: var(--text-muted); font-size: 14px;">Aucun livre sélectionné.</p>
+        </div>
+        <div style="border-top: 1px solid var(--border); padding-top: 15px; display: flex; justify-content: space-between; font-weight: 700; font-size: 18px;">
+            <span>Total à payer :</span>
+            <span id="facture-total" style="color: var(--accent);">0 Ar</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById('items-container');
+    const factureLines = document.getElementById('facture-lines');
+    const factureTotal = document.getElementById('facture-total');
+
+    // Ajouter une ligne
+    document.getElementById('add-item').addEventListener('click', function() {
+        const newRow = document.createElement('div');
+        newRow.className = 'item-row';
+        newRow.style.display = 'flex';
+        newRow.style.gap = '10px';
+        newRow.style.marginBottom = '10px';
+        
+        const templateRow = container.querySelector('.item-row');
+        newRow.innerHTML = templateRow.innerHTML;
+        container.appendChild(newRow);
+        updateFacture();
+    });
+
+    // Supprimer une ligne
+    container.addEventListener('click', function(e) {
+        if (e.target.classList.contains('btn-remove')) {
+            const rows = document.querySelectorAll('.item-row');
+            if (rows.length > 1) {
+                e.target.closest('.item-row').remove();
+                updateFacture();
+            }
+        }
+    });
+
+    // Mettre à jour la facture à chaque changement
+    container.addEventListener('change', updateFacture);
+    container.addEventListener('input', updateFacture);
+
+    function updateFacture() {
+        let total = 0;
+        let html = '';
+        const rows = document.querySelectorAll('.item-row');
+
+        rows.forEach(row => {
+            const select = row.querySelector('.book-select');
+            const qtyInput = row.querySelector('.qty-input');
+            
+            if (select.value && qtyInput.value) {
+                const option = select.options[select.selectedIndex];
+                const titre = option.dataset.titre;
+                const prix = parseFloat(option.dataset.prix);
+                const qty = parseInt(qtyInput.value);
+                
+                if (qty > 0) {
+                    const sousTotal = prix * qty;
+                    total += sousTotal;
+                    html += `<div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                        <span>${qty}x ${titre}</span>
+                        <span>${sousTotal.toLocaleString('fr-FR')} Ar</span>
+                    </div>`;
+                }
+            }
+        });
+
+        if (html === '') {
+            factureLines.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">Aucun livre sélectionné.</p>';
+        } else {
+            factureLines.innerHTML = html;
+        }
+        
+        factureTotal.textContent = total.toLocaleString('fr-FR') + ' Ar';
+    }
+</script>
+{% endblock %}

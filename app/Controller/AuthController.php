@@ -43,7 +43,7 @@ class AuthController
                     $this->app->redirect('/gestionnaire/dashboard');
                     break;
                 case 3: // Bibliothécaire
-                    $this->app->redirect('/bibliothecaire/dashboard');
+                    $this->app->redirect('/bibliothecaire');
                     break;
                 case 4: 
     $this->app->redirect('/catalogue'); // Page d'accueil du client
