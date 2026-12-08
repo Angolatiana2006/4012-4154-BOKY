@@ -34,10 +34,10 @@ INSERT INTO auteurs (nom, prenom, biographie) VALUES
 
 -- 5. Utilisateurs
 INSERT INTO users (role_id, nom, email, password, telephone, date_creation) VALUES 
-(1, 'Alice Admin', 'admin@biblio.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHe1HlWpX5.Z2q1Y7Z7Z7Z7Z7Z7Z7Z7Z7Z', '0102030405', '2025-01-01 09:00:00'),
-(2, 'Bob Gestionnaire', 'bob@biblio.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHe1HlWpX5.Z2q1Y7Z7Z7Z7Z7Z7Z7Z7Z7Z', '0203040506', '2025-01-02 10:00:00'),
-(3, 'Claire Biblio', 'claire@biblio.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHe1HlWpX5.Z2q1Y7Z7Z7Z7Z7Z7Z7Z7Z7Z', '0304050607', '2025-01-03 11:00:00'),
-(3, 'David Biblio', 'david@biblio.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHe1HlWpX5.Z2q1Y7Z7Z7Z7Z7Z7Z7Z7Z7Z', '0405060708', '2025-01-04 14:00:00');
+(1, 'Alice Admin', 'admin@biblio.com', '$2y$10$8Wq3n1v3XqXqXqXqXqXqXuK9K9K9K9K9K9K9K9K9K9K9K9K9K9K9', '0102030405', '2025-01-01 09:00:00'),
+(2, 'Bob Gestionnaire', 'bob@biblio.com', '$2y$10$9Yr4o2w4YrYrYrYrYrYrYvL0L0L0L0L0L0L0L0L0L0L0L0L0L0L0', '0203040506', '2025-01-02 10:00:00'),
+(3, 'Claire Biblio', 'claire@biblio.com', '$2y$10$0Zs5p3x5ZsZsZsZsZsZsZwM1M1M1M1M1M1M1M1M1M1M1M1M1M1M1M1', '0304050607', '2025-01-03 11:00:00'),
+(3, 'David Biblio', 'david@biblio.com', '$2y$10$1At6q4y6AtAtAtAtAtAtAtxN2N2N2N2N2N2N2N2N2N2N2N2N2N2N2N2', '0405060708', '2025-01-04 14:00:00');
 
 -- 6. Clients
 INSERT INTO clients (nom, email, telephone, adresse, date_inscription) VALUES 
