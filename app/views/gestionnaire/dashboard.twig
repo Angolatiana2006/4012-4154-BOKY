@@ -1,0 +1,58 @@
+{% extends "layout.twig" %}
+
+{% block title %}Gestion du Catalogue - Gestionnaire{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2 style="margin: 0;">Gestion des Livres</h2>
+        <a href="/gestionnaire/books/create" class="btn-primary" style="text-decoration: none; padding: 10px 20px; width: auto;">+ Ajouter un livre</a>
+    </div>
+
+    {% if app.request.query.get('success') %}
+        <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399;">
+            Opération effectuée avec succès !
+        </div>
+    {% endif %}
+    {% if app.request.query.get('error') == 'in_use' %}
+        <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171;">
+            Impossible de supprimer ce livre car il est lié à des commandes existantes.
+        </div>
+    {% endif %}
+
+    <div style="background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead style="background: #F9FAFB; border-bottom: 1px solid var(--border);">
+                <tr>
+                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Titre</th>
+                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Auteur</th>
+                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Prix</th>
+                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Stock</th>
+                    <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr style="border-bottom: 1px solid var(--border);">
+                    <td style="padding: 15px; font-weight: 600;">{{ book.titre }}</td>
+                    <td style="padding: 15px;">{{ book.auteur_nom }}</td>
+                    <td style="padding: 15px; color: var(--accent); font-weight: 700;">{{ book.prix|number_format(0, ',', ' ') }} Ar</td>
+                    <td style="padding: 15px;">
+                        <span style="background: {{ book.stock_actuel > 5 ? '#D1FAE5' : '#FEE2E2' }}; color: {{ book.stock_actuel > 5 ? '#065F46' : '#991B1B' }}; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">
+                            {{ book.stock_actuel }}
+                        </span>
+                    </td>
+                    <td style="padding: 15px; display: flex; gap: 10px;">
+                        <a href="/gestionnaire/books/{{ book.id }}/edit" style="color: #0369A1; text-decoration: none; font-weight: 600; font-size: 14px;">Modifier</a>
+                        <a href="/gestionnaire/books/{{ book.id }}/stock" style="color: #B45309; text-decoration: none; font-weight: 600; font-size: 14px;">Stock</a>
+                        <form action="/gestionnaire/books/{{ book.id }}/delete" method="POST" style="margin: 0;" onsubmit="return confirm('Supprimer ce livre ?');">
+                            <button type="submit" style="background: none; border: none; color: #991B1B; font-weight: 600; font-size: 14px; cursor: pointer; padding: 0;">Suppr.</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
