@@ -5,7 +5,7 @@ use App\Middleware\AuthMiddleware;
 use App\Controller\RegisterController;
 use App\Controller\AdminUserController;
 use App\Controller\GestionnaireController;
-use App\Controller\BibliothecaireController; // <-- Sans 'u'
+use App\Controller\BibliothecaireController;
 use App\Controller\VisiteurController;
 
 // --- ROUTE PAR DÉFAUT ---
@@ -21,13 +21,11 @@ Flight::route('POST /register', [RegisterController::class, 'register']);
 Flight::route('GET /logout', [AuthController::class, 'logout']);
 Flight::route('GET /visiteur', [VisiteurController::class, 'index']);
 
-// --- ROUTES PROTÉGÉES ---
-
-// Admin (role_id = 1)
-Flight::route('GET /admin', [AdminUserController::class, 'index']);
-Flight::route('GET /admin/dashboard', function() {
+// --- ROUTES ADMIN (role_id = 1) ---
+Flight::route('GET /admin', function() {
     AuthMiddleware::requireRole(1);
-    Flight::render('admin/dashboard.twig');
+    $controller = Flight::make(AdminUserController::class);
+    $controller->index();
 });
 Flight::route('GET /admin/users/create', function() {
     AuthMiddleware::requireRole(1);
@@ -41,13 +39,43 @@ Flight::route('POST /admin/users/create', function() {
 });
 
 // Gestionnaire (role_id = 2)
-Flight::route('GET /gestionnaire', [GestionnaireController::class, 'index']);
-Flight::route('GET /gestionnaire/dashboard', function() {
+Flight::route('GET /gestionnaire', function() {
     AuthMiddleware::requireRole(2);
-    Flight::render('gestionnaire/dashboard.twig');
+    $controller = Flight::make(GestionnaireController::class);
+    $controller->index();
 });
 
-// Bibliothécaire (role_id = 3) - SANS 'U'
+Flight::route('GET /gestionnaire/books/create', function() {
+    AuthMiddleware::requireRole(2);
+    $controller = Flight::make(GestionnaireController::class);
+    $controller->showCreateForm();
+});
+
+Flight::route('POST /gestionnaire/books/create', function() {
+    AuthMiddleware::requireRole(2);
+    $controller = Flight::make(GestionnaireController::class);
+    $controller->create();
+});
+
+Flight::route('GET /gestionnaire/books/@id/edit', function($id) {
+    AuthMiddleware::requireRole(2);
+    $controller = Flight::make(GestionnaireController::class);
+    $controller->showEditForm($id);
+});
+
+Flight::route('POST /gestionnaire/books/@id/edit', function($id) {
+    AuthMiddleware::requireRole(2);
+    $controller = Flight::make(GestionnaireController::class);
+    $controller->update($id);
+});
+
+Flight::route('POST /gestionnaire/books/@id/delete', function($id) {
+    AuthMiddleware::requireRole(2);
+    $controller = Flight::make(GestionnaireController::class);
+    $controller->delete($id);
+});
+
+// --- ROUTES BIBLIOTHÉCAIRE (role_id = 3) ---
 Flight::route('GET /bibliothecaire', function() {
     AuthMiddleware::requireRole(3);
     $controller = Flight::make(BibliothecaireController::class);
@@ -65,12 +93,14 @@ Flight::route('POST /bibliothecaire/add-order', function() {
     $controller = Flight::make(BibliothecaireController::class);
     $controller->addOrder();
 });
+
 Flight::route('GET /bibliothecaire/facture/@id', function($id) {
     AuthMiddleware::requireRole(3);
     $controller = Flight::make(BibliothecaireController::class);
     $controller->showFacture($id);
 });
 
+// --- ROUTES VISITEURS / CLIENTS (role_id = 4) ---
 Flight::route('GET /livre/@id', [VisiteurController::class, 'details']);
 Flight::route('GET /livre/@id/commander', [VisiteurController::class, 'commande']);
 Flight::route('GET /panier', [VisiteurController::class, 'panier']);

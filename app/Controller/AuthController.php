@@ -40,7 +40,7 @@ class AuthController
                     $this->app->redirect('/admin/dashboard');
                     break;
                 case 2: // Gestionnaire
-                    $this->app->redirect('/gestionnaire/dashboard');
+                    $this->app->redirect('/gestionnaire');
                     break;
                 case 3: // Bibliothécaire
                     $this->app->redirect('/bibliothecaire');
