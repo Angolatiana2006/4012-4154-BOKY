@@ -103,10 +103,13 @@
                 </ul>
         </details>
 
-        <div class="book-grid">
+                <div class="book-grid">
             {% for livre in livres %}
                 <div class="book-card">
-                    <img src="{{ livre.image_couverture }}" alt="{{ livre.titre }}">
+                    <!-- Lien sur l'image -->
+                    <a href="/livre/{{ livre.id }}">
+                        <img src="{{ livre.image_couverture }}" alt="{{ livre.titre }}">
+                    </a>
                 </div>
             {% else %}
                 <p style="grid-column: 1 / -1; color: #666;">Aucun livre trouvé pour ce filtre.</p>

@@ -60,4 +60,28 @@ class VisiteurController {
             die("Erreur de base de données : " . $e->getMessage());
         }
     }
+        public function details($id) {
+        try {
+            
+            $sql = "SELECT b.*, a.nom AS auteur_nom, c.nom AS categorie_nom 
+                    FROM books b 
+                    JOIN auteurs a ON b.auteur_id = a.id 
+                    JOIN categories c ON b.categorie_id = c.id
+                    WHERE b.id = ?";
+                    
+
+            $livre = $this->db->fetchRow($sql, [$id]);
+
+            if (!$livre) {
+                $this->app->halt(404, "Livre non trouvé");
+            }
+
+            $this->app->render('visiteur/detailsLivre.twig', [
+                'livre' => $livre
+            ]);
+            
+        } catch (\Exception $e) {
+            die("Erreur de base de données : " . $e->getMessage());
+        }
+    }
 }

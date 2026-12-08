@@ -70,3 +70,5 @@ Flight::route('GET /bibliothecaire/facture/@id', function($id) {
     $controller = Flight::make(BibliothecaireController::class);
     $controller->showFacture($id);
 });
+
+Flight::route('GET /livre/@id', [VisiteurController::class, 'details']);
