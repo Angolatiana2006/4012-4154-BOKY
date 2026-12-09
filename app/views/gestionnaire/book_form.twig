@@ -1,0 +1,98 @@
+{% extends "layout.twig" %}
+
+{% block title %}{{ book ? 'Modifier' : 'Ajouter' }} un livre - Gestionnaire{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; padding-bottom: 50px;">
+    <div class="auth-container wide" style="max-width: 100%;">
+        <div class="header-title">{{ book ? 'Modifier' : 'Ajouter' }} un <span>Livre</span></div>
+
+        <!-- L'attribut enctype est OBLIGATOIRE pour l'upload de fichiers -->
+        <form action="/gestionnaire/books/{{ book ? book.id ~ '/edit' : 'create' }}" method="POST" enctype="multipart/form-data">
+            
+            <div class="form-group">
+                <label for="titre">Titre du livre</label>
+                <input type="text" id="titre" name="titre" value="{{ book ? book.titre : '' }}" required>
+            </div>
+
+            <!-- AUTEUR -->
+            <div class="form-group">
+                <label for="auteur_id">Auteur (Existant)</label>
+                <select id="auteur_id" name="auteur_id">
+                    <option value="" disabled {{ not book ? 'selected' : '' }}>-- Choisir un auteur existant --</option>
+                    {% for auteur in auteurs %}
+                        <option value="{{ auteur.id }}" {{ book and book.auteur_id == auteur.id ? 'selected' : '' }}>{{ auteur.nom }}</option>
+                    {% endfor %}
+                </select>
+                <div style="margin-top: 8px;">
+                    <input type="text" name="nouvel_auteur" placeholder="Ou saisir un nouvel auteur (optionnel)" style="padding: 8px 12px; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; width: 100%;">
+                </div>
+            </div>
+
+            <!-- CATEGORIE -->
+            <div class="form-group">
+                <label for="categorie_id">Catégorie (Existante)</label>
+                <select id="categorie_id" name="categorie_id">
+                    <option value="" disabled {{ not book ? 'selected' : '' }}>-- Choisir une catégorie existante --</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {{ book and book.categorie_id == cat.id ? 'selected' : '' }}>{{ cat.nom }}</option>
+                    {% endfor %}
+                </select>
+                <div style="margin-top: 8px;">
+                    <input type="text" name="nouvelle_categorie" placeholder="Ou saisir une nouvelle catégorie (optionnel)" style="padding: 8px 12px; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; width: 100%;">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 20px;">
+                <div class="form-group" style="flex: 1;">
+                    <label for="prix">Prix (Ar)</label>
+                    <input type="number" id="prix" name="prix" value="{{ book ? book.prix : '' }}" min="0" required>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="stock_actuel">Stock</label>
+                    <input type="number" id="stock_actuel" name="stock_actuel" value="{{ book ? book.stock_actuel : '' }}" min="0" required>
+                </div>
+            </div>
+
+            <!-- UPLOAD D'IMAGE -->
+            <div class="form-group">
+                <label for="image_file">Image de couverture (Fichier JPG/PNG)</label>
+                {% if book and book.image_couverture %}
+                    <div style="margin-bottom: 10px;">
+                        <img src="{{ book.image_couverture }}" alt="Couverture actuelle" style="width: 100px; height: 130px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border);">
+                        <input type="hidden" name="existing_image" value="{{ book.image_couverture }}">
+                    </div>
+                {% endif %}
+                <input type="file" id="image_file" name="image_file" accept="image/jpeg, image/png, image/webp" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff;">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description (optionnel)</label>
+                <textarea id="description" name="description" rows="3" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit;">{{ book ? book.description : '' }}</textarea>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 25px 0;">
+            <h4 style="margin-top: 0; color: var(--text-muted); font-size: 14px; text-transform: uppercase;">Promotion (Optionnel)</h4>
+
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label for="promo_pourcentage">Réduction (%)</label>
+                    <input type="number" id="promo_pourcentage" name="promo_pourcentage" min="1" max="100" value="{{ promo ? promo.pourcentage_reduction : '' }}" placeholder="Ex: 20">
+                </div>
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label for="promo_date_debut">Date début</label>
+                    <input type="date" id="promo_date_debut" name="promo_date_debut" value="{{ promo ? promo.date_debut|date('Y-m-d') : '' }}">
+                </div>
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label for="promo_date_fin">Date fin</label>
+                    <input type="date" id="promo_date_fin" name="promo_date_fin" value="{{ promo ? promo.date_fin|date('Y-m-d') : '' }}">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary">{{ book ? 'Enregistrer les modifications' : 'Ajouter le livre' }}</button>
+        </form>
+
+        <a href="/gestionnaire" class="back-link" style="display:block; margin-top:20px; text-align: center;">Retour au catalogue</a>
+    </div>
+</div>
+{% endblock %}

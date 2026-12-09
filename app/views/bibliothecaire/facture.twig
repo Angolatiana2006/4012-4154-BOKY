@@ -1,0 +1,53 @@
+{% extends "layout.twig" %}
+
+{% block title %}Facture #{{ commande.id }} - Bibliothèque{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2 style="margin: 0;">Facture #{{ commande.id }}</h2>
+        <p style="color: var(--text-muted); margin: 5px 0 0 0;">{{ commande.date_creation|date("d/m/Y H:i") }}</p>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border);">
+        <div>
+            <p style="margin: 0; font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Client</p>
+            <p style="margin: 5px 0 0 0; font-weight: 600;">{{ commande.nom_client }}</p>
+        </div>
+        <div style="text-align: right;">
+            <p style="margin: 0; font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Mode</p>
+            <p style="margin: 5px 0 0 0; font-weight: 600;">{{ commande.mode_achat == 'en_ligne' ? 'En ligne' : 'Sur place' }}</p>
+        </div>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+        <thead>
+            <tr style="border-bottom: 1px solid var(--border);">
+                <th style="text-align: left; padding: 10px 0; font-size: 14px; color: var(--text-muted);">Livre</th>
+                <th style="text-align: center; padding: 10px 0; font-size: 14px; color: var(--text-muted);">Qté</th>
+                <th style="text-align: right; padding: 10px 0; font-size: 14px; color: var(--text-muted);">Prix Unitaire</th>
+                <th style="text-align: right; padding: 10px 0; font-size: 14px; color: var(--text-muted);">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr style="border-bottom: 1px solid #f0f0f0;">
+                <td style="padding: 10px 0; font-size: 14px;">{{ item.titre }}</td>
+                <td style="text-align: center; padding: 10px 0; font-size: 14px;">{{ item.quantite }}</td>
+                <td style="text-align: right; padding: 10px 0; font-size: 14px;">{{ item.prix_unitaire_achat|number_format(0, ',', ' ') }} Ar</td>
+                <td style="text-align: right; padding: 10px 0; font-size: 14px; font-weight: 600;">{{ (item.quantite * item.prix_unitaire_achat)|number_format(0, ',', ' ') }} Ar</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--text-main); padding-top: 15px;">
+        <span style="font-size: 18px; font-weight: 700;">Total</span>
+        <span style="font-size: 24px; font-weight: 700; color: var(--accent);">{{ commande.total|number_format(0, ',', ' ') }} Ar</span>
+    </div>
+
+    <div style="margin-top: 30px; text-align: center;">
+        <a href="/bibliothecaire" class="btn-primary" style="text-decoration: none; display: inline-block; width: auto; padding: 10px 20px;">Retour au tableau de bord</a>
+    </div>
+</div>
+{% endblock %}

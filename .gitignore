@@ -1,9 +1,7 @@
 # Dépendances
 /vendor/
 
-# Base de données locale
-/database/*.sqlite
-/database/*.sqlite-journal
+
 
 # Fichiers d'environnement
 .env

@@ -31,13 +31,14 @@ INSERT INTO auteurs (nom, prenom, biographie) VALUES
 ('Martin', 'George R.R.', 'Auteur de Game of Thrones.'),
 ('Knuth', 'Donald', 'Pionnier de l''algorithmique.'),
 ('Uderzo', 'Albert', 'Dessinateur d''Astérix.');
+('Collen', 'Hover', ' une romancière américaine de romance contemporaine, young adult et thriller psychologique');
 
 -- 5. Utilisateurs
 INSERT INTO users (role_id, nom, email, password, telephone, date_creation) VALUES 
-(1, 'Alice Admin', 'admin@biblio.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHe1HlWpX5.Z2q1Y7Z7Z7Z7Z7Z7Z7Z7Z7Z', '0102030405', '2025-01-01 09:00:00'),
-(2, 'Bob Gestionnaire', 'bob@biblio.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHe1HlWpX5.Z2q1Y7Z7Z7Z7Z7Z7Z7Z7Z7Z', '0203040506', '2025-01-02 10:00:00'),
-(3, 'Claire Biblio', 'claire@biblio.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHe1HlWpX5.Z2q1Y7Z7Z7Z7Z7Z7Z7Z7Z7Z', '0304050607', '2025-01-03 11:00:00'),
-(3, 'David Biblio', 'david@biblio.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHe1HlWpX5.Z2q1Y7Z7Z7Z7Z7Z7Z7Z7Z7Z', '0405060708', '2025-01-04 14:00:00');
+(1, 'Alice Admin', 'admin@biblio.com', '$2y$10$8Wq3n1v3XqXqXqXqXqXqXuK9K9K9K9K9K9K9K9K9K9K9K9K9K9K9', '0102030405', '2025-01-01 09:00:00'),
+(2, 'Bob Gestionnaire', 'bob@biblio.com', '$2y$10$9Yr4o2w4YrYrYrYrYrYrYvL0L0L0L0L0L0L0L0L0L0L0L0L0L0L0', '0203040506', '2025-01-02 10:00:00'),
+(3, 'Claire Biblio', 'claire@biblio.com', '$2y$10$0Zs5p3x5ZsZsZsZsZsZsZwM1M1M1M1M1M1M1M1M1M1M1M1M1M1M1M1', '0304050607', '2025-01-03 11:00:00'),
+(3, 'David Biblio', 'david@biblio.com', '$2y$10$1At6q4y6AtAtAtAtAtAtAtxN2N2N2N2N2N2N2N2N2N2N2N2N2N2N2N2', '0405060708', '2025-01-04 14:00:00');
 
 -- 6. Clients
 INSERT INTO clients (nom, email, telephone, adresse, date_inscription) VALUES 
@@ -100,3 +101,6 @@ INSERT INTO book_history (book_id, user_id, action, valeur, date_action) VALUES
 (1, 2, 'modification', '{"prix": 45000}', '2025-03-05 10:00:00'),
 (1, 2, 'modification', '{"prix": 40000}', '2025-03-05 10:05:00'),
 (1, 2, 'ajout_stock', '{"stock_ajoute": 10, "nouveau_stock": 60}', '2025-03-06 11:00:00');
+
+INSERT INTO auteurs (nom, prenom, biographie) VALUES ('Florian', 'Dennisson', 'auteur polars, thriller suspense jeunesse');
+INSERT INTO books (categorie_id, auteur_id, titre, description, prix, stock_actuel, date_ajout) VALUES (1, 7, 'Rien que le froid', 'Un thriller au suspense intenable', 20000, 15, '2025-03-01 09:20:00');

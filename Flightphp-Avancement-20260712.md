@@ -62,9 +62,9 @@
 ## Étape 3 : Premier « Hello » avec Flight
 
 - [x] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
+- [X] Une première route répond dans le navigateur
 - [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [X] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 la route.php voit dans l url envoye /uri et passe vers son controller et va dans model et le model lit dans la base , ensuite le controller envoie les reponses vers vue
