@@ -10,6 +10,7 @@ cd 4012-4154-BOKY
 ```
 
 > Installer les dependances
+si composer
 ```bash
 composer install
 ```
