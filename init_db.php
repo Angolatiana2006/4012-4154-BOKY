@@ -2,21 +2,40 @@
 // init_db.php
 $dbFile = __DIR__ . '/database/biblio.sqlite';
 
-// 1. Créer la connexion (ou la base si elle n'existe pas)
+// 1. Supprimer l'ancienne base si elle existe
+if (file_exists($dbFile)) {
+    unlink($dbFile);
+    echo "Ancienne base supprimée.\n";
+}
+
+// 2. Créer la connexion
 $pdo = new PDO('sqlite:' . $dbFile);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-// Activer les clés étrangères (très important pour SQLite)
 $pdo->exec('PRAGMA foreign_keys = ON;');
 
-// 2. Lire et exécuter le schéma
+// 3. Exécuter le schéma (tables)
 $schema = file_get_contents(__DIR__ . '/migrations/schema.sql');
 $pdo->exec($schema);
-echo "✅ Schéma (tables) créé avec succès.\n";
+echo "✅ Schéma créé avec succès.\n";
 
-// 3. Lire et exécuter les données de test
+// 4. Exécuter les données de test (sans les mots de passe)
 $seed = file_get_contents(__DIR__ . '/seeds/seed.sql');
 $pdo->exec($seed);
-echo "✅ Données de test (seed) insérées avec succès.\n";
+echo "✅ Données de test insérées avec succès.\n";
 
-echo "🎉 La base de données est prête !\n";
+// 5. Hacher et insérer les mots de passe pour chaque utilisateur
+$users = [
+    'admin@biblio.com'   => 'admin123',
+    'bob@biblio.com'     => 'gestion123',
+    'claire@biblio.com'  => 'biblio123',
+    'david@biblio.com'   => 'biblio456'
+];
+
+foreach ($users as $email => $password) {
+    $hash = password_hash($password, PASSWORD_BCRYPT);
+    $stmt = $pdo->prepare("UPDATE users SET password = ? WHERE email = ?");
+    $stmt->execute([$hash, $email]);
+}
+
+echo "✅ Mots de passe des utilisateurs de test mis à jour.\n";
+echo "🎉 Base de données prête !\n";

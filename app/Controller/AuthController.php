@@ -26,15 +26,19 @@ class AuthController
 
     
         // Traite la connexion
+        // Traite la connexion
     public function login()
     {
-        $email = $this->app->request()->data->email;
-        $password = $this->app->request()->data->password;
+        // 1. Récupération robuste des données POST
+        $requestData = $this->app->request()->data;
+        $email = $requestData->email ?? $requestData['email'] ?? null;
+        $password = $requestData->password ?? $requestData['password'] ?? null;
 
-        if ($this->auth->login($email, $password)) {
+        // 2. On vérifie que les données existent et que l'authentification réussit
+        if ($email && $password && $this->auth->login($email, $password)) {
             $user = $this->auth->getUser();
             
-            // Redirection selon le rôle
+            // 3. Redirection selon le rôle
             switch ($user['role_id']) {
                 case 1: // Admin
                     $this->app->redirect('/admin/dashboard');
@@ -45,16 +49,15 @@ class AuthController
                 case 3: // Bibliothécaire
                     $this->app->redirect('/bibliothecaire');
                     break;
-                case 4: 
-    $this->app->redirect('/catalogue'); // Page d'accueil du client
-    break;
-                default:
-                    $this->app->redirect('/'); // Page d'accueil par défaut
+                case 4: // Client
+                    $this->app->redirect('/visiteur');
                     break;
-                
+                default:
+                    $this->app->redirect('/'); 
+                    break;
             }
         } else {
-            // En cas d'erreur, on renvoie la vue avec un message
+            // 4. En cas d'échec, on réaffiche le formulaire avec un message d'erreur
             $this->app->render('auth/login.twig', ['error' => 'Email ou mot de passe incorrect.']);
         }
     }

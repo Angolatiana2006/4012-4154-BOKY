@@ -44,20 +44,67 @@ class GestionnaireController
         $this->app->render('gestionnaire/book_form.twig', $data);
     }
 
-    public function create()
+       public function create()
     {
-        // Récupération de l'utilisateur connecté
         $auth = Flight::make(Auth::class);
         $user = $auth->getUser();
 
-        // Appel du service
+        $requestData = $this->app->request()->data;
+        
+        // Construction manuelle d'un tableau propre
+        $data = [
+            'titre' => $requestData->titre ?? '',
+            'description' => $requestData->description ?? '',
+            'prix' => $requestData->prix ?? 0,
+            'stock_actuel' => $requestData->stock_actuel ?? 0,
+            'categorie_id' => $requestData->categorie_id ?? null,
+            'auteur_id' => $requestData->auteur_id ?? null,
+            'nouvel_auteur' => $requestData->nouvel_auteur ?? '',
+            'nouvelle_categorie' => $requestData->nouvelle_categorie ?? '',
+            'promo_pourcentage' => $requestData->promo_pourcentage ?? null,
+            'promo_date_debut' => $requestData->promo_date_debut ?? null,
+            'promo_date_fin' => $requestData->promo_date_fin ?? null,
+        ];
+
         $this->service->saveBook(
-            (array) $this->app->request()->data,
+            $data,
             $_FILES['image_file'] ?? null,
             (int) $user['id']
         );
 
         $this->app->redirect('/gestionnaire?success=created');
+    }
+
+    public function update($id)
+    {
+        $auth = Flight::make(Auth::class);
+        $user = $auth->getUser();
+
+        $requestData = $this->app->request()->data;
+        
+        $data = [
+            'titre' => $requestData->titre ?? '',
+            'description' => $requestData->description ?? '',
+            'prix' => $requestData->prix ?? 0,
+            'stock_actuel' => $requestData->stock_actuel ?? 0,
+            'categorie_id' => $requestData->categorie_id ?? null,
+            'auteur_id' => $requestData->auteur_id ?? null,
+            'nouvel_auteur' => $requestData->nouvel_auteur ?? '',
+            'nouvelle_categorie' => $requestData->nouvelle_categorie ?? '',
+            'promo_pourcentage' => $requestData->promo_pourcentage ?? null,
+            'promo_date_debut' => $requestData->promo_date_debut ?? null,
+            'promo_date_fin' => $requestData->promo_date_fin ?? null,
+            'existing_image' => $requestData->existing_image ?? null,
+        ];
+
+        $this->service->saveBook(
+            $data,
+            $_FILES['image_file'] ?? null,
+            (int) $user['id'],
+            (int) $id
+        );
+
+        $this->app->redirect('/gestionnaire?success=updated');
     }
 
     public function showEditForm($id)
@@ -70,20 +117,6 @@ class GestionnaireController
         }
     }
 
-    public function update($id)
-    {
-        $auth = Flight::make(Auth::class);
-        $user = $auth->getUser();
-
-        $this->service->saveBook(
-            (array) $this->app->request()->data,
-            $_FILES['image_file'] ?? null,
-            (int) $user['id'],
-            (int) $id
-        );
-
-        $this->app->redirect('/gestionnaire?success=updated');
-    }
 
     public function delete($id)
     {

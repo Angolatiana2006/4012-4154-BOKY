@@ -7,7 +7,7 @@
  * Secrets and deploy-specific values belong in .env (see .env.example).
  *
  * Do NOT put $_ENV expressions here: `runway config:set` rewrites this
- * file as static literals and would bake resolved secrets into the file.
+ * file as astatic literals and would bake resolved secrets into the file.
  *
  * Side effects (timezone, error_reporting, flight.* settings) live in
  * bootstrap.php so Runway only rewrites the data block.
@@ -29,7 +29,7 @@ return [
         'dbname' => '',
         'user' => '',
         'password' => '',
-        'file_path' => __DIR__ . '/../../database.sqlite',
+        'file_path' => __DIR__ . '/../../database/biblio.sqlite',
         'charset' => 'utf8mb4',
     ],
     'session' => [
