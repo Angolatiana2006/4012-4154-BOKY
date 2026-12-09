@@ -30,15 +30,15 @@ INSERT INTO auteurs (nom, prenom, biographie) VALUES
 ('Asimov', 'Isaac', 'Maître de la science-fiction.'),
 ('Martin', 'George R.R.', 'Auteur de Game of Thrones.'),
 ('Knuth', 'Donald', 'Pionnier de l''algorithmique.'),
-('Uderzo', 'Albert', 'Dessinateur d''Astérix.');
-('Collen', 'Hover', ' une romancière américaine de romance contemporaine, young adult et thriller psychologique');
+('Uderzo', 'Albert', 'Dessinateur d''Astérix.'),
+('Collen', 'Hover', 'Une romancière américaine de romance contemporaine, young adult et thriller psychologique'),
+('Florian', 'Dennisson', 'Auteur de polars, thriller suspense jeunesse');
 
--- 5. Utilisateurs
 INSERT INTO users (role_id, nom, email, password, telephone, date_creation) VALUES 
-(1, 'Alice Admin', 'admin@biblio.com', '$2y$10$8Wq3n1v3XqXqXqXqXqXqXuK9K9K9K9K9K9K9K9K9K9K9K9K9K9K9', '0102030405', '2025-01-01 09:00:00'),
-(2, 'Bob Gestionnaire', 'bob@biblio.com', '$2y$10$9Yr4o2w4YrYrYrYrYrYrYvL0L0L0L0L0L0L0L0L0L0L0L0L0L0L0', '0203040506', '2025-01-02 10:00:00'),
-(3, 'Claire Biblio', 'claire@biblio.com', '$2y$10$0Zs5p3x5ZsZsZsZsZsZsZwM1M1M1M1M1M1M1M1M1M1M1M1M1M1M1M1', '0304050607', '2025-01-03 11:00:00'),
-(3, 'David Biblio', 'david@biblio.com', '$2y$10$1At6q4y6AtAtAtAtAtAtAtxN2N2N2N2N2N2N2N2N2N2N2N2N2N2N2N2', '0405060708', '2025-01-04 14:00:00');
+(1, 'Alice Admin', 'admin@biblio.com', 'temp', '0102030405', '2025-01-01 09:00:00'),
+(2, 'Bob Gestionnaire', 'bob@biblio.com', 'temp', '0203040506', '2025-01-02 10:00:00'),
+(3, 'Claire Biblio', 'claire@biblio.com', 'temp', '0304050607', '2025-01-03 11:00:00'),
+(3, 'David Biblio', 'david@biblio.com', 'temp', '0405060708', '2025-01-04 14:00:00');
 
 -- 6. Clients
 INSERT INTO clients (nom, email, telephone, adresse, date_inscription) VALUES 
@@ -53,7 +53,8 @@ INSERT INTO books (categorie_id, auteur_id, titre, description, prix, stock_actu
 (2, 2, 'Fondation', 'Le premier tome du cycle.', 35000, 30, '2025-03-01 09:05:00'),
 (2, 3, 'Le Trône de Fer', 'L''intégrale de la saga.', 80000, 20, '2025-03-01 09:10:00'),
 (4, 4, 'The Art of Computer Prog.', 'La bible de l''algorithmique.', 250000, 10, '2025-03-01 09:15:00'),
-(1, 1, 'Notre-Dame de Paris', 'L''histoire de Quasimodo.', 30000, 15, '2025-03-01 09:20:00');
+(1, 1, 'Notre-Dame de Paris', 'L''histoire de Quasimodo.', 30000, 15, '2025-03-01 09:20:00'),
+(1, 7, 'Rien que le froid', 'Un thriller au suspense intenable', 20000, 15, '2025-03-01 09:20:00');
 
 -- 8. Promotions
 INSERT INTO promotions (book_id, pourcentage_reduction, date_debut, date_fin) VALUES 
@@ -101,6 +102,3 @@ INSERT INTO book_history (book_id, user_id, action, valeur, date_action) VALUES
 (1, 2, 'modification', '{"prix": 45000}', '2025-03-05 10:00:00'),
 (1, 2, 'modification', '{"prix": 40000}', '2025-03-05 10:05:00'),
 (1, 2, 'ajout_stock', '{"stock_ajoute": 10, "nouveau_stock": 60}', '2025-03-06 11:00:00');
-
-INSERT INTO auteurs (nom, prenom, biographie) VALUES ('Florian', 'Dennisson', 'auteur polars, thriller suspense jeunesse');
-INSERT INTO books (categorie_id, auteur_id, titre, description, prix, stock_actuel, date_ajout) VALUES (1, 7, 'Rien que le froid', 'Un thriller au suspense intenable', 20000, 15, '2025-03-01 09:20:00');
