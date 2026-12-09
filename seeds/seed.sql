@@ -48,13 +48,14 @@ INSERT INTO clients (nom, email, telephone, adresse, date_inscription) VALUES
 ('Pierre Martin', NULL, NULL, NULL, NULL);
 
 -- 7. Livres (Prix en Ariary - ex: 45 000 Ar)
-INSERT INTO books (categorie_id, auteur_id, titre, description, prix, stock_actuel, date_ajout) VALUES 
-(1, 1, 'Les Misérables', 'Un classique de la littérature.', 45000, 50, '2025-03-01 09:00:00'),
-(2, 2, 'Fondation', 'Le premier tome du cycle.', 35000, 30, '2025-03-01 09:05:00'),
-(2, 3, 'Le Trône de Fer', 'L''intégrale de la saga.', 80000, 20, '2025-03-01 09:10:00'),
-(4, 4, 'The Art of Computer Prog.', 'La bible de l''algorithmique.', 250000, 10, '2025-03-01 09:15:00'),
-(1, 1, 'Notre-Dame de Paris', 'L''histoire de Quasimodo.', 30000, 15, '2025-03-01 09:20:00'),
-(1, 7, 'Rien que le froid', 'Un thriller au suspense intenable', 20000, 15, '2025-03-01 09:20:00');
+-- 7. Livres (Prix en Ariary - ex: 45 000 Ar)
+INSERT INTO books (categorie_id, auteur_id, titre, description, prix, stock_actuel, image_couverture, date_ajout) VALUES 
+(1, 1, 'Les Misérables', 'Un classique de la littérature.', 45000, 50, '/images/miserables.jpeg', '2025-03-01 09:00:00'),
+(2, 2, 'Fondation', 'Le premier tome du cycle.', 35000, 30, '/images/fondation.jpeg', '2025-03-01 09:05:00'),
+(2, 3, 'Le Trône de Fer', 'L''intégrale de la saga.', 80000, 20, '/images/troneFer.jpeg', '2025-03-01 09:10:00'),
+(4, 4, 'The Art of Computer Prog.', 'La bible de l''algorithmique.', 250000, 10, '/images/ArtComputing.jpeg', '2025-03-01 09:15:00'),
+(1, 1, 'Notre-Dame de Paris', 'L''histoire de Quasimodo.', 30000, 15, '/images/notreDame.jpeg', '2025-03-01 09:20:00'),
+(1, 7, 'Rien que le froid', 'Un thriller au suspense intenable', 20000, 15, '/images/rienQueLeFroid.jpeg', '2025-03-01 09:20:00');
 
 -- 8. Promotions
 INSERT INTO promotions (book_id, pourcentage_reduction, date_debut, date_fin) VALUES 
