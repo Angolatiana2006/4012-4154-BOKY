@@ -55,7 +55,7 @@ INSERT INTO books (categorie_id, auteur_id, titre, description, prix, stock_actu
 (2, 3, 'Le Trône de Fer', 'L''intégrale de la saga.', 80000, 20, '/images/troneFer.jpeg', '2025-03-01 09:10:00'),
 (4, 4, 'The Art of Computer Prog.', 'La bible de l''algorithmique.', 250000, 10, '/images/ArtComputing.jpeg', '2025-03-01 09:15:00'),
 (1, 1, 'Notre-Dame de Paris', 'L''histoire de Quasimodo.', 30000, 15, '/images/notreDame.jpeg', '2025-03-01 09:20:00'),
-(1, 7, 'Rien que le froid', 'Un thriller au suspense intenable', 20000, 15, '/images/rienQueLeFroid.jpeg', '2025-03-01 09:20:00');
+(1, 7, 'Rien que le froid', 'Un thriller au suspense intenable', 20000, 15, '/images/rienQuelefroid.jpg', '2025-03-01 09:20:00');
 
 -- 8. Promotions
 INSERT INTO promotions (book_id, pourcentage_reduction, date_debut, date_fin) VALUES 
