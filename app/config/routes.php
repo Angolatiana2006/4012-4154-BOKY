@@ -108,6 +108,11 @@ Flight::route('GET /bibliothecaire/annuler/@id', function($id) {
     $controller = Flight::make(BibliothecaireController::class);
     $controller->annuler($id);
 });
+Flight::route('GET /bibliothecaire/facture/@id', function($id) {
+    AuthMiddleware::requireRole(3);
+    $controller = Flight::make(BibliothecaireController::class);
+    $controller->showFacture($id);
+});
 
 
 
