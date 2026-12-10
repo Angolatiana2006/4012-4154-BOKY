@@ -85,22 +85,9 @@ class BibliothecaireService
         ];
     }
 
-    // --- NOUVELLE MÉTHODE : Marquer payée ---
-    public function marquerPayee(int $order_id, int $user_id): bool
-    {
-        $commande = $this->orderModel->getOrderById($order_id);
-        
-        // On ne peut marquer payée qu'une commande "En attente"
-        if (!$commande || $commande->statut !== 'En attente') {
-            return false;
-        }
 
-        $status_payee_id = $this->orderModel->getStatusIdByName('Payée');
-        if (!$status_payee_id) return false;
 
-        $this->orderModel->updateOrderStatus($order_id, $status_payee_id, $user_id);
-        return true;
-    }
+    // ... (code existant)
 
     public function expedierCommande(int $order_id, int $user_id): bool
     {
@@ -113,6 +100,23 @@ class BibliothecaireService
         if (!$status_expedie_id) return false;
 
         $this->orderModel->updateOrderStatus($order_id, $status_expedie_id, $user_id);
+        return true;
+    }
+
+    // --- NOUVELLE MÉTHODE : Annuler une commande ---
+    public function annulerCommande(int $order_id, int $user_id): bool
+    {
+        $commande = $this->orderModel->getOrderById($order_id);
+        
+        // On ne peut annuler qu'une commande "En attente" ou "Payée"
+        if (!$commande || !in_array($commande->statut, ['En attente', 'Payée'])) {
+            return false;
+        }
+
+        $status_annulee_id = $this->orderModel->getStatusIdByName('Annulée');
+        if (!$status_annulee_id) return false;
+
+        $this->orderModel->updateOrderStatus($order_id, $status_annulee_id, $user_id);
         return true;
     }
 }

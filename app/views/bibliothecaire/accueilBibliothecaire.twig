@@ -102,9 +102,9 @@
                         <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Actions</th>
                     </tr>
                 </thead>
-                <tbody>
+                               <tbody>
                     {% for commande in commandes %}
-                    <tr style="border-bottom: 1px solid var(--border);">
+                    <tr style="border-bottom: 1px solid var(--border); cursor: pointer;" onclick="window.location='/bibliothecaire/facture/{{ commande.id }}'">
                         <td style="padding: 15px; font-weight: 600;">#{{ commande.id }}</td>
                         <td style="padding: 15px;">{{ commande.nom_client }}</td>
                         <td style="padding: 15px; color: var(--text-muted); font-size: 14px;">{{ commande.date_creation|date("d/m/Y H:i") }}</td>
@@ -119,17 +119,16 @@
                         <td style="padding: 15px;">
                             <span style="background: #F3F4F6; padding: 4px 8px; border-radius: 4px; font-size: 12px;">{{ commande.statut }}</span>
                         </td>
-                        <td style="padding: 15px; display: flex; gap: 10px;">
-                            <!-- Bouton Facture (toujours visible) -->
-                            <a href="/bibliothecaire/facture/{{ commande.id }}" style="color: #0369A1; font-size: 13px; font-weight: 600; text-decoration: none;">Facture</a>
-                            
-                            <!-- Bouton Marquer Payée (uniquement si En attente) -->
-                            {% if commande.statut == 'En attente' %}
-                                <a href="/bibliothecaire/payer/{{ commande.id }}" style="color: #F59E0B; font-size: 13px; font-weight: 600; text-decoration: none;" onclick="return confirm('Confirmer que cette commande est payée ?');">Marquer payée</a>
+                        <td style="padding: 15px; display: flex; gap: 10px;" onclick="event.stopPropagation();">
                             
                             <!-- Bouton Expédier (uniquement si Payée) -->
-                            {% elseif commande.statut == 'Payée' %}
+                            {% if commande.statut == 'Payée' %}
                                 <a href="/bibliothecaire/expedier/{{ commande.id }}" style="color: #065F46; font-size: 13px; font-weight: 600; text-decoration: none;" onclick="return confirm('Confirmer l\'expédition de la commande #{{ commande.id }} ?');">Expédier</a>
+                            {% endif %}
+
+                            <!-- Bouton Annuler (si En attente ou Payée) -->
+                            {% if commande.statut in ['En attente', 'Payée'] %}
+                                <a href="/bibliothecaire/annuler/{{ commande.id }}" style="color: #991B1B; font-size: 13px; font-weight: 600; text-decoration: none;" onclick="return confirm('Confirmer l\'annulation de la commande #{{ commande.id }} ?');">Annuler</a>
                             {% endif %}
                         </td>
                     </tr>

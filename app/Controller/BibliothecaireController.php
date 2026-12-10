@@ -80,25 +80,7 @@ class BibliothecaireController
         $this->app->render('bibliothecaire/facture.twig', $data);
     }
 
-    // --- NOUVELLE MÉTHODE : Marquer comme payée ---
-    public function payer($id)
-    {
-        $auth = Flight::make(Auth::class);
-        $user = $auth->getUser();
-        
-        if (!$user) {
-            $this->app->redirect('/login');
-            return;
-        }
-
-        $success = $this->service->marquerPayee((int) $id, (int) $user['id']);
-
-        if ($success) {
-            $this->app->redirect('/bibliothecaire?success=paye');
-        } else {
-            $this->app->redirect('/bibliothecaire?error=not_pending');
-        }
-    }
+        // ... (code existant)
 
     public function expedier($id)
     {
@@ -116,6 +98,26 @@ class BibliothecaireController
             $this->app->redirect('/bibliothecaire?success=expedie');
         } else {
             $this->app->redirect('/bibliothecaire?error=not_paid');
+        }
+    }
+
+    // --- NOUVELLE MÉTHODE : Annuler ---
+    public function annuler($id)
+    {
+        $auth = Flight::make(Auth::class);
+        $user = $auth->getUser();
+        
+        if (!$user) {
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $success = $this->service->annulerCommande((int) $id, (int) $user['id']);
+
+        if ($success) {
+            $this->app->redirect('/bibliothecaire?success=annule');
+        } else {
+            $this->app->redirect('/bibliothecaire?error=not_cancellable');
         }
     }
 }

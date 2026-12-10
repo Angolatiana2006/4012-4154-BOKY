@@ -94,16 +94,19 @@ Flight::route('POST /bibliothecaire/add-order', function() {
     $controller->addOrder();
 });
 
-Flight::route('GET /bibliothecaire/facture/@id', function($id) {
-    AuthMiddleware::requireRole(3);
-    $controller = Flight::make(BibliothecaireController::class);
-    $controller->showFacture($id);
-});
+// ... (routes existantes)
 
 Flight::route('GET /bibliothecaire/expedier/@id', function($id) {
     AuthMiddleware::requireRole(3);
     $controller = Flight::make(BibliothecaireController::class);
     $controller->expedier($id);
+});
+
+// NOUVELLE ROUTE
+Flight::route('GET /bibliothecaire/annuler/@id', function($id) {
+    AuthMiddleware::requireRole(3);
+    $controller = Flight::make(BibliothecaireController::class);
+    $controller->annuler($id);
 });
 
 
