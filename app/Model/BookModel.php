@@ -16,7 +16,7 @@ class BookModel
 
     // --- LECTURE DES LIVRES ---
     
-    public function getBooks(array $filters): array
+        public function getBooks(array $filters): array
     {
         $query = "
             SELECT b.*, a.nom AS auteur_nom, c.nom AS categorie_nom,
@@ -28,6 +28,7 @@ class BookModel
         ";
         $params = [];
 
+        // Recherche par Titre ou Auteur
         if (!empty($filters['search'])) {
             $query .= " AND (b.titre LIKE ? OR a.nom LIKE ?)";
             $params[] = "%{$filters['search']}%";

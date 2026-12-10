@@ -7,14 +7,8 @@
     
     <!-- SIDEBAR FILTRES (Gauche) -->
     <aside class="sidebar">
-        <form action="/gestionnaire" method="GET">
+        <form action="/gestionnaire" method="GET" id="filter-form">
             <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">Filtres</h3>
-
-            <!-- Recherche -->
-            <div class="form-group" style="margin-bottom: 20px;">
-                <label style="font-size: 13px;">Recherche</label>
-                <input type="text" name="search" value="{{ filters.search }}" placeholder="Titre ou auteur..." style="padding: 8px 12px; font-size: 14px;">
-            </div>
 
             <!-- Catégorie -->
             <div class="form-group" style="margin-bottom: 20px;">
@@ -46,6 +40,8 @@
                 </label>
             </div>
             
+            <!-- Champs cachés pour conserver la recherche et le tri -->
+            <input type="hidden" name="search" id="filter-search" value="{{ filters.search }}">
             <input type="hidden" name="sort" value="{{ filters.sort }}">
 
             <button type="submit" class="btn-primary" style="padding: 10px; font-size: 14px;">Appliquer</button>
@@ -56,11 +52,12 @@
     <!-- CONTENU (Droite) -->
     <div class="content-area">
         
-        <!-- En-tête avec Titre + Bouton + TRI -->
+        <!-- En-tête avec Titre + Recherche + TRI + Bouton -->
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
             <div>
                 <h2 style="margin: 0 0 10px 0;">Gestion des Livres</h2>
-                <form action="/gestionnaire" method="GET" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <!-- Formulaire de Tri -->
+                <form action="/gestionnaire" method="GET" id="sort-form" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <input type="hidden" name="search" value="{{ filters.search }}">
                     <input type="hidden" name="categorie_id" value="{{ filters.categorie_id }}">
                     <input type="hidden" name="stock" value="{{ filters.stock }}">
@@ -79,7 +76,14 @@
                 </form>
             </div>
             
-            <a href="/gestionnaire/books/create" class="btn-primary" style="text-decoration: none; padding: 10px 20px; width: auto;">+ Ajouter un livre</a>
+            <!-- Barre de recherche + Bouton + Nouveau Bouton -->
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <div style="position: relative;">
+                    <input type="text" id="search-input" placeholder="Rechercher (Titre ou auteur)..." value="{{ filters.search }}" 
+                           style="padding: 10px 15px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; width: 250px;">
+                </div>
+                <a href="/gestionnaire/books/create" class="btn-primary" style="text-decoration: none; padding: 10px 20px; width: auto; white-space: nowrap;">+ Ajouter un livre</a>
+            </div>
         </div>
 
         {% if app.request.query.get('success') %}
@@ -139,4 +143,33 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('search-input');
+        let timeout = null;
+
+        // Fonction pour déclencher la recherche en conservant les filtres actuels
+        function triggerSearch() {
+            const currentParams = new URLSearchParams(window.location.search);
+            currentParams.set('search', searchInput.value);
+            currentParams.set('page', '1'); // Retour à la page 1
+            window.location.href = '/gestionnaire?' + currentParams.toString();
+        }
+
+        // Délai de 500ms (debounce)
+        searchInput.addEventListener('input', function() {
+            clearTimeout(timeout);
+            timeout = setTimeout(triggerSearch, 500);
+        });
+
+        // Soumission immédiate si on appuie sur Entrée
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                clearTimeout(timeout);
+                triggerSearch();
+            }
+        });
+    });
+</script>
 {% endblock %}
