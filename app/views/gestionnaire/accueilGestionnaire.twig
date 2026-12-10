@@ -41,7 +41,7 @@
             </div>
             
             <!-- Champs cachés pour conserver la recherche et le tri -->
-            <input type="hidden" name="search" id="filter-search" value="{{ filters.search }}">
+            <input type="hidden" name="search" value="{{ filters.search }}">
             <input type="hidden" name="sort" value="{{ filters.sort }}">
 
             <button type="submit" class="btn-primary" style="padding: 10px; font-size: 14px;">Appliquer</button>
@@ -58,6 +58,7 @@
                 <h2 style="margin: 0 0 10px 0;">Gestion des Livres</h2>
                 <!-- Formulaire de Tri -->
                 <form action="/gestionnaire" method="GET" id="sort-form" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <!-- Champs cachés pour conserver les filtres et la recherche -->
                     <input type="hidden" name="search" value="{{ filters.search }}">
                     <input type="hidden" name="categorie_id" value="{{ filters.categorie_id }}">
                     <input type="hidden" name="stock" value="{{ filters.stock }}">
@@ -78,10 +79,17 @@
             
             <!-- Barre de recherche + Bouton + Nouveau Bouton -->
             <div style="display: flex; gap: 10px; align-items: center;">
-                <div style="position: relative;">
-                    <input type="text" id="search-input" placeholder="Rechercher (Titre ou auteur)..." value="{{ filters.search }}" 
+                <!-- Le formulaire de recherche est indépendant, mais le JS conserve les autres params -->
+                <form action="/gestionnaire" method="GET" id="search-form" style="display: flex; gap: 10px;">
+                    <input type="hidden" name="categorie_id" value="{{ filters.categorie_id }}">
+                    <input type="hidden" name="stock" value="{{ filters.stock }}">
+                    {% if filters.promo %}<input type="hidden" name="promo" value="1">{% endif %}
+                    <input type="hidden" name="sort" value="{{ filters.sort }}">
+                    
+                    <input type="text" name="search" id="search-input" placeholder="Rechercher (Titre ou auteur)..." value="{{ filters.search }}" 
                            style="padding: 10px 15px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; width: 250px;">
-                </div>
+                </form>
+                
                 <a href="/gestionnaire/books/create" class="btn-primary" style="text-decoration: none; padding: 10px 20px; width: auto; white-space: nowrap;">+ Ajouter un livre</a>
             </div>
         </div>
@@ -149,12 +157,11 @@
         const searchInput = document.getElementById('search-input');
         let timeout = null;
 
-        // Fonction pour déclencher la recherche en conservant les filtres actuels
+        // Fonction pour déclencher la recherche en conservant les filtres et le tri
         function triggerSearch() {
-            const currentParams = new URLSearchParams(window.location.search);
-            currentParams.set('search', searchInput.value);
-            currentParams.set('page', '1'); // Retour à la page 1
-            window.location.href = '/gestionnaire?' + currentParams.toString();
+            const searchForm = document.getElementById('search-form');
+            // On soumet le formulaire qui contient déjà tous les champs cachés
+            searchForm.submit();
         }
 
         // Délai de 500ms (debounce)
