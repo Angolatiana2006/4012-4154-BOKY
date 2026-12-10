@@ -99,21 +99,20 @@ class GestionnaireService
         return true;
     }
 
-    // --- Méthodes privées (Logique pure) ---
-
     private function handlePromotion(int $book_id, array $data): void
     {
         $hasPromoData = !empty($data['promo_pourcentage']) && !empty($data['promo_date_debut']) && !empty($data['promo_date_fin']);
         
         if ($hasPromoData) {
+            $pct = (int) $data['promo_pourcentage']; // <-- Conversion en int
+            
             $existingPromo = $this->bookModel->getPromoForBook($book_id);
             if ($existingPromo) {
-                $this->bookModel->updatePromotion($existingPromo->id, $data['promo_pourcentage'], $data['promo_date_debut'], $data['promo_date_fin']);
+                $this->bookModel->updatePromotion($existingPromo->id, $pct, $data['promo_date_debut'], $data['promo_date_fin']);
             } else {
-                $this->bookModel->addPromotion($book_id, $data['promo_pourcentage'], $data['promo_date_debut'], $data['promo_date_fin']);
+                $this->bookModel->addPromotion($book_id, $pct, $data['promo_date_debut'], $data['promo_date_fin']);
             }
         } else {
-            // Si les champs sont vides, on supprime la promo
             $this->bookModel->deletePromotionForBook($book_id);
         }
     }

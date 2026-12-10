@@ -110,8 +110,6 @@ class BookModel
         $this->db->runQuery("DELETE FROM books WHERE id = ?", [$id]);
     }
 
-    // --- PROMOTIONS ---
-
     public function addPromotion(int $book_id, int $pct, string $date_debut, string $date_fin): void
     {
         $this->db->runQuery(
@@ -119,7 +117,6 @@ class BookModel
             [$book_id, $pct, $date_debut, $date_fin]
         );
     }
-
     public function updatePromotion(int $promo_id, int $pct, string $date_debut, string $date_fin): void
     {
         $this->db->runQuery(

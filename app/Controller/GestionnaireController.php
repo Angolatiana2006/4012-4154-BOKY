@@ -75,8 +75,10 @@ class GestionnaireController
         $this->app->redirect('/gestionnaire?success=created');
     }
 
-    public function update($id)
+        public function update($id)
     {
+       
+
         $auth = Flight::make(Auth::class);
         $user = $auth->getUser();
 
