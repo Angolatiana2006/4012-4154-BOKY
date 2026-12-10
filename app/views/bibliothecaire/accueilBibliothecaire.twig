@@ -7,16 +7,10 @@
     
     <!-- SIDEBAR FILTRES (Gauche) -->
     <aside style="width: 280px; flex-shrink: 0; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: sticky; top: 20px;">
-        <form action="/bibliothecaire" method="GET">
+        <!-- Formulaire de filtre indépendant -->
+        <form action="/bibliothecaire" method="GET" id="filter-form">
             <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">Filtres</h3>
 
-            <!-- Recherche -->
-            <div class="form-group" style="margin-bottom: 20px;">
-                <label style="font-size: 13px;">Recherche (Client ou #ID)</label>
-                <input type="text" name="search" value="{{ filters.search }}" placeholder="Jean Dupont ou 12..." style="padding: 8px 12px; font-size: 14px;">
-            </div>
-
-            <!-- Statut -->
             <div class="form-group" style="margin-bottom: 20px;">
                 <label style="font-size: 13px;">Statut de Commande</label>
                 <select name="statut_id" style="padding: 8px 12px; font-size: 14px;">
@@ -27,7 +21,6 @@
                 </select>
             </div>
 
-            <!-- Mode -->
             <div class="form-group" style="margin-bottom: 20px;">
                 <label style="font-size: 13px;">Mode d'achat</label>
                 <select name="mode_achat" style="padding: 8px 12px; font-size: 14px;">
@@ -37,9 +30,11 @@
                 </select>
             </div>
 
+            <!-- Champs cachés pour conserver la recherche et le tri lors du clic sur "Appliquer" -->
+            <input type="hidden" name="search" id="filter-search" value="{{ filters.search }}">
             <input type="hidden" name="sort" value="{{ filters.sort }}">
 
-            <button type="submit" class="btn-primary" style="padding: 10px; font-size: 14px;">Appliquer</button>
+            <button type="submit" class="btn-primary" style="padding: 10px; font-size: 14px;">Appliquer les filtres</button>
             <a href="/bibliothecaire" style="display: block; text-align: center; margin-top: 15px; font-size: 13px; color: var(--text-muted); text-decoration: none;">Réinitialiser</a>
         </form>
     </aside>
@@ -47,18 +42,18 @@
     <!-- CONTENU (Droite) -->
     <div style="flex: 1;">
         
-        <!-- En-tête avec Titre + Bouton + TRI -->
+        <!-- En-tête avec Titre + Recherche + TRI + Bouton -->
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
             <div>
                 <h2 style="margin: 0 0 10px 0;">Gestion des Commandes</h2>
-                <!-- Formulaire de Tri -->
-                <form action="/bibliothecaire" method="GET" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <!-- Tri indépendant -->
+                <form action="/bibliothecaire" method="GET" id="sort-form" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <input type="hidden" name="search" value="{{ filters.search }}">
                     <input type="hidden" name="statut_id" value="{{ filters.statut_id }}">
                     <input type="hidden" name="mode_achat" value="{{ filters.mode_achat }}">
                     
                     <label for="sort" style="font-size: 14px; color: var(--text-muted);">Filtrer par :</label>
-                    <select name="sort" id="sort" onchange="this.form.submit()" style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; cursor: pointer;">
+                    <select name="sort" id="sort" onchange="document.getElementById('sort-form').submit()" style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; cursor: pointer;">
                         <option value="date_desc" {{ filters.sort == 'date_desc' ? 'selected' : '' }}>Date (Plus récent)</option>
                         <option value="date_asc" {{ filters.sort == 'date_asc' ? 'selected' : '' }}>Date (Plus ancien)</option>
                         <option value="total_desc" {{ filters.sort == 'total_desc' ? 'selected' : '' }}>Total (Décroissant)</option>
@@ -69,26 +64,28 @@
                 </form>
             </div>
             
-            <a href="/bibliothecaire/add-order" class="btn-primary" style="text-decoration: none; padding: 10px 20px; width: auto;">+ Nouvelle Vente sur place</a>
+            <!-- Barre de recherche indépendante -->
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <div style="position: relative;">
+                    <input type="text" id="search-input" placeholder="Rechercher (Client ou #ID)..." value="{{ filters.search }}" 
+                           style="padding: 10px 15px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; width: 250px;">
+                </div>
+                <a href="/bibliothecaire/add-order" class="btn-primary" style="text-decoration: none; padding: 10px 20px; width: auto; white-space: nowrap;">+ Nouvelle Vente</a>
+            </div>
         </div>
 
         <!-- Messages de succès/erreur -->
         {% if app.request.query.get('success') %}
-            <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399;">
-                Opération effectuée avec succès !
-            </div>
+            <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399;">Opération effectuée avec succès !</div>
         {% endif %}
         {% if app.request.query.get('error') == 'not_paid' %}
-            <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171;">
-                Impossible d'expédier une commande qui n'est pas "Payée".
-            </div>
+            <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171;">Impossible d'expédier une commande qui n'est pas "Payée".</div>
         {% endif %}
-        {% if app.request.query.get('error') == 'not_pending' %}
-            <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171;">
-                Impossible de marquer comme payée une commande qui n'est pas "En attente".
-            </div>
+        {% if app.request.query.get('error') == 'not_cancellable' %}
+            <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171;">Impossible d'annuler cette commande.</div>
         {% endif %}
 
+        <!-- Tableau (inchangé) -->
         <div style="background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow-x: auto;">
             <table style="width: 100%; border-collapse: collapse;">
                 <thead style="background: #F9FAFB; border-bottom: 1px solid var(--border);">
@@ -102,7 +99,7 @@
                         <th style="padding: 15px; text-align: left; font-size: 14px; color: var(--text-muted);">Actions</th>
                     </tr>
                 </thead>
-                               <tbody>
+                <tbody>
                     {% for commande in commandes %}
                     <tr style="border-bottom: 1px solid var(--border); cursor: pointer;" onclick="window.location='/bibliothecaire/facture/{{ commande.id }}'">
                         <td style="padding: 15px; font-weight: 600;">#{{ commande.id }}</td>
@@ -120,15 +117,11 @@
                             <span style="background: #F3F4F6; padding: 4px 8px; border-radius: 4px; font-size: 12px;">{{ commande.statut }}</span>
                         </td>
                         <td style="padding: 15px; display: flex; gap: 10px;" onclick="event.stopPropagation();">
-                            
-                            <!-- Bouton Expédier (uniquement si Payée) -->
                             {% if commande.statut == 'Payée' %}
-                                <a href="/bibliothecaire/expedier/{{ commande.id }}" style="color: #065F46; font-size: 13px; font-weight: 600; text-decoration: none;" onclick="return confirm('Confirmer l\'expédition de la commande #{{ commande.id }} ?');">Expédier</a>
+                                <a href="/bibliothecaire/expedier/{{ commande.id }}" style="color: #065F46; font-size: 13px; font-weight: 600; text-decoration: none;" onclick="return confirm('Confirmer l\'expédition ?');">Expédier</a>
                             {% endif %}
-
-                            <!-- Bouton Annuler (si En attente ou Payée) -->
                             {% if commande.statut in ['En attente', 'Payée'] %}
-                                <a href="/bibliothecaire/annuler/{{ commande.id }}" style="color: #991B1B; font-size: 13px; font-weight: 600; text-decoration: none;" onclick="return confirm('Confirmer l\'annulation de la commande #{{ commande.id }} ?');">Annuler</a>
+                                <a href="/bibliothecaire/annuler/{{ commande.id }}" style="color: #991B1B; font-size: 13px; font-weight: 600; text-decoration: none;" onclick="return confirm('Confirmer l\'annulation ?');">Annuler</a>
                             {% endif %}
                         </td>
                     </tr>
@@ -141,31 +134,56 @@
             </table>
         </div>
 
-        <!-- Pagination -->
+        <!-- Pagination (inchangé) -->
         {% if totalPages > 1 %}
         <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px;">
-            <!-- Bouton Précédent -->
             {% if currentPage > 1 %}
                 <a href="/bibliothecaire?page={{ currentPage - 1 }}&search={{ filters.search }}&statut_id={{ filters.statut_id }}&mode_achat={{ filters.mode_achat }}&sort={{ filters.sort }}" 
-                   style="padding: 8px 15px; background: #fff; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; color: var(--text-main); font-size: 14px;">
-                    &laquo; Précédent
-                </a>
+                   style="padding: 8px 15px; background: #fff; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; color: var(--text-main); font-size: 14px;">&laquo; Précédent</a>
             {% endif %}
-
-            <!-- Indicateur de page -->
-            <span style="font-size: 14px; color: var(--text-muted);">
-                Page {{ currentPage }} sur {{ totalPages }} ({{ totalCommandes }} commandes)
-            </span>
-
-            <!-- Bouton Suivant -->
+            <span style="font-size: 14px; color: var(--text-muted);">Page {{ currentPage }} sur {{ totalPages }} ({{ totalCommandes }} commandes)</span>
             {% if currentPage < totalPages %}
                 <a href="/bibliothecaire?page={{ currentPage + 1 }}&search={{ filters.search }}&statut_id={{ filters.statut_id }}&mode_achat={{ filters.mode_achat }}&sort={{ filters.sort }}" 
-                   style="padding: 8px 15px; background: #fff; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; color: var(--text-main); font-size: 14px;">
-                    Suivant &raquo;
-                </a>
+                   style="padding: 8px 15px; background: #fff; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; color: var(--text-main); font-size: 14px;">Suivant &raquo;</a>
             {% endif %}
         </div>
         {% endif %}
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('search-input');
+        let timeout = null;
+
+        // Fonction pour déclencher la recherche en conservant les filtres actuels
+        function triggerSearch() {
+            // On récupère les paramètres actuels de l'URL
+            const currentParams = new URLSearchParams(window.location.search);
+            
+            // On met à jour le paramètre "search"
+            currentParams.set('search', searchInput.value);
+            
+            // On revient à la page 1
+            currentParams.set('page', '1');
+            
+            // On redirige vers la nouvelle URL
+            window.location.href = '/bibliothecaire?' + currentParams.toString();
+        }
+
+        // Délai de 500ms (debounce)
+        searchInput.addEventListener('input', function() {
+            clearTimeout(timeout);
+            timeout = setTimeout(triggerSearch, 500);
+        });
+
+        // Soumission immédiate si on appuie sur Entrée
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                clearTimeout(timeout);
+                triggerSearch();
+            }
+        });
+    });
+</script>
 {% endblock %}

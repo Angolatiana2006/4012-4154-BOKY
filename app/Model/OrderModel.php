@@ -37,13 +37,12 @@ class OrderModel
             WHERE 1=1
         ";
         $params = [];
-
-        if (!empty($filters['search'])) {
-            $query .= " AND (c.nom LIKE ? OR u.nom LIKE ? OR CAST(o.id AS TEXT) LIKE ?)";
-            $params[] = "%{$filters['search']}%";
-            $params[] = "%{$filters['search']}%";
-            $params[] = "%{$filters['search']}%";
-        }
+if (!empty($filters['search'])) {
+    $search = '%' . trim($filters['search']) . '%';
+   $query .= " AND (c.nom LIKE ? OR CAST(o.id AS TEXT) LIKE ?)";
+$params[] = "%{$filters['search']}%";
+$params[] = "%{$filters['search']}%";
+}
 
         if (!empty($filters['statut_id'])) {
             $query .= " AND os.id = ?";
@@ -70,6 +69,7 @@ class OrderModel
         $params[] = $limit;
         $params[] = $offset;
 
+        
         return $this->db->fetchAll($query, $params);
     }
 

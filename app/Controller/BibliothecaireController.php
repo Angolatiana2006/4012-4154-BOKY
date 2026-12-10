@@ -21,6 +21,8 @@ class BibliothecaireController
 
     public function index() 
     {
+
+
         $filters = [
             'search' => trim($this->app->request()->query->search ?? ''),
             'statut_id' => $this->app->request()->query->statut_id ?? '',
