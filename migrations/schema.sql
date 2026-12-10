@@ -82,15 +82,11 @@ CREATE TABLE orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER,
     user_id INTEGER,
-    total INTEGER NOT NULL CHECK (total >= 0), -- Total en Ariary (entier)
+    total INTEGER NOT NULL CHECK (total >= 0),
     mode_achat TEXT NOT NULL CHECK (mode_achat IN ('en_ligne', 'sur_place')),
     date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
-    CHECK (
-        (client_id IS NOT NULL AND user_id IS NULL) OR 
-        (client_id IS NULL AND user_id IS NOT NULL)
-    )
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
 -- 10. Table des détails de commande
