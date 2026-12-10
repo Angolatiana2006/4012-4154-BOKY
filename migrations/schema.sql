@@ -44,10 +44,10 @@ DROP TABLE IF EXISTS clients;
 CREATE TABLE clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
-    email TEXT UNIQUE DEFAULT 'temp@gmail.com', -- L'email devient obligatoire pour se connecter
-    password TEXT NOT NULL DEFAULT 'temp',     -- <-- LA LIGNE À AJOUTER
-    telephone TEXT,
-    adresse TEXT,
+    email TEXT UNIQUE,                      -- Optionnel : NULL pour les ventes sur place
+    password TEXT,                          -- Optionnel : NULL pour les ventes sur place
+    telephone TEXT,                         -- Optionnel
+    adresse TEXT,                           -- Optionnel
     date_inscription DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

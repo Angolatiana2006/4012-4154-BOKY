@@ -152,11 +152,11 @@ class OrderModel
         return $this->db->fetchAll("SELECT id, titre, prix, stock_actuel FROM books WHERE stock_actuel > 0");
     }
 
-    public function createClient(string $nom): int
-    {
-        $this->db->runQuery("INSERT INTO clients (nom) VALUES (?)", [$nom]);
-        return (int) $this->db->lastInsertId();
-    }
+ public function createClient(string $nom): int
+{
+    $this->db->runQuery("INSERT INTO clients (nom) VALUES (?)", [$nom]);
+    return (int) $this->db->lastInsertId();
+}
 
     public function createOrder(int $client_id, int $user_id, int $total, string $mode_achat): int
     {
