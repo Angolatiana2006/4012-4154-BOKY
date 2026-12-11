@@ -3,7 +3,16 @@
 {% block title %}{{ book ? 'Modifier' : 'Ajouter' }} un livre - Gestionnaire{% endblock %}
 
 {% block content %}
+
 <div style="max-width: 600px; margin: 0 auto; padding-bottom: 50px;">
+    <!-- FIL D'ARIANE -->
+    <div class="breadcrumb" style="margin-bottom: 20px;">
+        <a href="/gestionnaire">Accueil</a> 
+        <span>/</span> 
+        <a href="/gestionnaire">Catalogue</a> 
+        <span>/</span> 
+        <span>{{ book ? 'Modifier' : 'Ajouter' }} un livre</span>
+    </div>
     <div class="auth-container wide" style="max-width: 100%;">
         <div class="header-title">{{ book ? 'Modifier' : 'Ajouter' }} un <span>Livre</span></div>
 
@@ -104,7 +113,10 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn-primary">{{ book ? 'Enregistrer les modifications' : 'Ajouter le livre' }}</button>
+                        <button type="submit" class="btn-primary" id="submit-btn">
+                <span id="btn-text">{{ book ? 'Enregistrer les modifications' : 'Ajouter le livre' }}</span>
+                <span id="btn-loader" class="loader" style="display: none; margin-top: 0; padding: 0;"><span class="spinner" style="width: 16px; height: 16px; border-width: 2px; vertical-align: middle;"></span></span>
+            </button>
         </form>
 
         <a href="/gestionnaire" class="back-link" style="display:block; margin-top:20px; text-align: center;">Retour au catalogue</a>
@@ -218,6 +230,10 @@
             if (firstError) {
                 firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
+                } else {
+            // Si valide, on affiche le loader
+            document.getElementById('btn-text').style.display = 'none';
+            document.getElementById('btn-loader').style.display = 'inline-block';
         }
     });
 
