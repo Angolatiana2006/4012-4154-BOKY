@@ -7,56 +7,65 @@
     <div class="auth-container wide" style="max-width: 100%;">
         <div class="header-title">{{ book ? 'Modifier' : 'Ajouter' }} un <span>Livre</span></div>
 
-        <!-- L'attribut enctype est OBLIGATOIRE pour l'upload de fichiers -->
-        <form action="/gestionnaire/books/{{ book ? book.id ~ '/edit' : 'create' }}" method="POST" enctype="multipart/form-data">
+        <!-- Affichage des erreurs globales (retour du serveur) -->
+        {% if error %}
+            <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171;">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form action="/gestionnaire/books/{{ book ? book.id ~ '/edit' : 'create' }}" method="POST" enctype="multipart/form-data" id="book-form" novalidate>
             
-            <div class="form-group">
-                <label for="titre">Titre du livre</label>
-                <input type="text" id="titre" name="titre" value="{{ book ? book.titre : '' }}" required>
+            <!-- TITRE -->
+            <div class="form-group" id="group-titre">
+                <label for="titre">Titre du livre *</label>
+                <input type="text" id="titre" name="titre" value="{{ old_input.titre ?? (book ? book.titre : '') }}" required>
+                <div class="error-text" id="error-titre" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
             </div>
 
             <!-- AUTEUR -->
-            <div class="form-group">
-                <label for="auteur_id">Auteur (Existant)</label>
-                <select id="auteur_id" name="auteur_id">
-                    <option value="" disabled {{ not book ? 'selected' : '' }}>-- Choisir un auteur existant --</option>
+            <div class="form-group" id="group-auteur">
+                <label for="auteur_id">Auteur *</label>
+                <select id="auteur_id" name="auteur_id" style="margin-bottom: 8px;">
+                    <option value="" disabled {{ not book and not old_input ? 'selected' : '' }}>-- Choisir un auteur existant --</option>
                     {% for auteur in auteurs %}
-                        <option value="{{ auteur.id }}" {{ book and book.auteur_id == auteur.id ? 'selected' : '' }}>{{ auteur.nom }}</option>
+                        <option value="{{ auteur.id }}" {{ (book and book.auteur_id == auteur.id) or (old_input and old_input.auteur_id == auteur.id) ? 'selected' : '' }}>{{ auteur.nom }}</option>
                     {% endfor %}
                 </select>
-                <div style="margin-top: 8px;">
-                    <input type="text" name="nouvel_auteur" placeholder="Ou saisir un nouvel auteur (optionnel)" style="padding: 8px 12px; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; width: 100%;">
-                </div>
+                <input type="text" id="nouvel_auteur" name="nouvel_auteur" placeholder="Ou saisir un nouvel auteur" value="{{ old_input.nouvel_auteur ?? '' }}" style="padding: 8px 12px; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; width: 100%;">
+                <div class="error-text" id="error-auteur" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
             </div>
 
             <!-- CATEGORIE -->
-            <div class="form-group">
-                <label for="categorie_id">Catégorie (Existante)</label>
-                <select id="categorie_id" name="categorie_id">
-                    <option value="" disabled {{ not book ? 'selected' : '' }}>-- Choisir une catégorie existante --</option>
+            <div class="form-group" id="group-categorie">
+                <label for="categorie_id">Catégorie *</label>
+                <select id="categorie_id" name="categorie_id" style="margin-bottom: 8px;">
+                    <option value="" disabled {{ not book and not old_input ? 'selected' : '' }}>-- Choisir une catégorie existante --</option>
                     {% for cat in categories %}
-                        <option value="{{ cat.id }}" {{ book and book.categorie_id == cat.id ? 'selected' : '' }}>{{ cat.nom }}</option>
+                        <option value="{{ cat.id }}" {{ (book and book.categorie_id == cat.id) or (old_input and old_input.categorie_id == cat.id) ? 'selected' : '' }}>{{ cat.nom }}</option>
                     {% endfor %}
                 </select>
-                <div style="margin-top: 8px;">
-                    <input type="text" name="nouvelle_categorie" placeholder="Ou saisir une nouvelle catégorie (optionnel)" style="padding: 8px 12px; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; width: 100%;">
-                </div>
+                <input type="text" id="nouvelle_categorie" name="nouvelle_categorie" placeholder="Ou saisir une nouvelle catégorie" value="{{ old_input.nouvelle_categorie ?? '' }}" style="padding: 8px 12px; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; width: 100%;">
+                <div class="error-text" id="error-categorie" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
             </div>
 
+            <!-- PRIX ET STOCK -->
             <div style="display: flex; gap: 20px;">
-                <div class="form-group" style="flex: 1;">
-                    <label for="prix">Prix (Ar)</label>
-                    <input type="number" id="prix" name="prix" value="{{ book ? book.prix : '' }}" min="0" required>
+                <div class="form-group" style="flex: 1;" id="group-prix">
+                    <label for="prix">Prix (Ar) *</label>
+                    <input type="number" id="prix" name="prix" value="{{ old_input.prix ?? (book ? book.prix : '') }}" min="1" step="1" required>
+                    <div class="error-text" id="error-prix" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
                 </div>
-                <div class="form-group" style="flex: 1;">
-                    <label for="stock_actuel">Stock</label>
-                    <input type="number" id="stock_actuel" name="stock_actuel" value="{{ book ? book.stock_actuel : '' }}" min="0" required>
+                <div class="form-group" style="flex: 1;" id="group-stock">
+                    <label for="stock_actuel">Stock *</label>
+                    <input type="number" id="stock_actuel" name="stock_actuel" value="{{ old_input.stock_actuel ?? (book ? book.stock_actuel : '') }}" min="0" step="1" required>
+                    <div class="error-text" id="error-stock" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
                 </div>
             </div>
 
-            <!-- UPLOAD D'IMAGE -->
-            <div class="form-group">
-                <label for="image_file">Image de couverture (Fichier JPG/PNG)</label>
+            <!-- IMAGE -->
+            <div class="form-group" id="group-image">
+                <label for="image_file">Image de couverture (JPG/PNG)</label>
                 {% if book and book.image_couverture %}
                     <div style="margin-bottom: 10px;">
                         <img src="{{ book.image_couverture }}" alt="Couverture actuelle" style="width: 100px; height: 130px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border);">
@@ -64,28 +73,34 @@
                     </div>
                 {% endif %}
                 <input type="file" id="image_file" name="image_file" accept="image/jpeg, image/png, image/webp" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff;">
+                <div class="error-text" id="error-image" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
             </div>
 
+            <!-- DESCRIPTION -->
             <div class="form-group">
                 <label for="description">Description (optionnel)</label>
-                <textarea id="description" name="description" rows="3" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit;">{{ book ? book.description : '' }}</textarea>
+                <textarea id="description" name="description" rows="3" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit;">{{ old_input.description ?? (book ? book.description : '') }}</textarea>
             </div>
 
             <hr style="border: 0; border-top: 1px solid var(--border); margin: 25px 0;">
             <h4 style="margin-top: 0; color: var(--text-muted); font-size: 14px; text-transform: uppercase;">Promotion (Optionnel)</h4>
 
+            <!-- PROMOTION -->
             <div style="display: flex; gap: 15px; margin-bottom: 20px;">
-                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <div class="form-group" style="flex: 1; margin-bottom: 0;" id="group-promo-pct">
                     <label for="promo_pourcentage">Réduction (%)</label>
-                    <input type="number" id="promo_pourcentage" name="promo_pourcentage" min="1" max="100" value="{{ promo ? promo.pourcentage_reduction : '' }}" placeholder="Ex: 20">
+                    <input type="number" id="promo_pourcentage" name="promo_pourcentage" min="1" max="100" value="{{ old_input.promo_pourcentage ?? (promo ? promo.pourcentage_reduction : '') }}" placeholder="Ex: 20">
+                    <div class="error-text" id="error-promo-pct" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
                 </div>
-                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <div class="form-group" style="flex: 1; margin-bottom: 0;" id="group-promo-debut">
                     <label for="promo_date_debut">Date début</label>
-                    <input type="date" id="promo_date_debut" name="promo_date_debut" value="{{ promo ? promo.date_debut|date('Y-m-d') : '' }}">
+                    <input type="date" id="promo_date_debut" name="promo_date_debut" value="{{ old_input.promo_date_debut ?? (promo ? promo.date_debut|date('Y-m-d') : '') }}">
+                    <div class="error-text" id="error-promo-debut" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
                 </div>
-                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <div class="form-group" style="flex: 1; margin-bottom: 0;" id="group-promo-fin">
                     <label for="promo_date_fin">Date fin</label>
-                    <input type="date" id="promo_date_fin" name="promo_date_fin" value="{{ promo ? promo.date_fin|date('Y-m-d') : '' }}">
+                    <input type="date" id="promo_date_fin" name="promo_date_fin" value="{{ old_input.promo_date_fin ?? (promo ? promo.date_fin|date('Y-m-d') : '') }}">
+                    <div class="error-text" id="error-promo-fin" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
                 </div>
             </div>
 
@@ -95,4 +110,131 @@
         <a href="/gestionnaire" class="back-link" style="display:block; margin-top:20px; text-align: center;">Retour au catalogue</a>
     </div>
 </div>
+
+<script>
+    const form = document.getElementById('book-form');
+    
+    function showError(fieldId, message) {
+        const group = document.getElementById('group-' + fieldId);
+        const errorDiv = document.getElementById('error-' + fieldId);
+        
+        if (group) group.classList.add('has-error');
+        if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    }
+    
+    function clearError(fieldId) {
+        const group = document.getElementById('group-' + fieldId);
+        const errorDiv = document.getElementById('error-' + fieldId);
+        
+        if (group) group.classList.remove('has-error');
+        if (errorDiv) errorDiv.style.display = 'none';
+    }
+
+    function clearAllErrors() {
+        document.querySelectorAll('.form-group').forEach(g => g.classList.remove('has-error'));
+        document.querySelectorAll('.error-text').forEach(e => e.style.display = 'none');
+    }
+
+    // Validation globale à la soumission
+    form.addEventListener('submit', function(e) {
+        clearAllErrors();
+        let isValid = true;
+
+        // 1. Titre
+        const titre = document.getElementById('titre').value.trim();
+        if (titre === '') {
+            showError('titre', 'Le titre est obligatoire.');
+            isValid = false;
+        }
+
+        // 2. Auteur
+        const auteurId = document.getElementById('auteur_id').value;
+        const nouvelAuteur = document.getElementById('nouvel_auteur').value.trim();
+        if (!auteurId && !nouvelAuteur) {
+            showError('auteur', 'Veuillez choisir un auteur ou en saisir un nouveau.');
+            isValid = false;
+        }
+
+        // 3. Catégorie
+        const catId = document.getElementById('categorie_id').value;
+        const nouvelleCat = document.getElementById('nouvelle_categorie').value.trim();
+        if (!catId && !nouvelleCat) {
+            showError('categorie', 'Veuillez choisir une catégorie ou en saisir une nouvelle.');
+            isValid = false;
+        }
+
+        // 4. Prix
+        const prix = parseFloat(document.getElementById('prix').value);
+        if (isNaN(prix) || prix <= 0) {
+            showError('prix', 'Le prix doit être un nombre supérieur à 0.');
+            isValid = false;
+        }
+
+        // 5. Stock
+        const stock = parseInt(document.getElementById('stock_actuel').value);
+        if (isNaN(stock) || stock < 0) {
+            showError('stock', 'Le stock doit être un nombre positif ou nul.');
+            isValid = false;
+        }
+
+        // 6. Promotion
+        const promoPct = document.getElementById('promo_pourcentage').value;
+        const promoDebut = document.getElementById('promo_date_debut').value;
+        const promoFin = document.getElementById('promo_date_fin').value;
+        const hasPromo = promoPct !== '' || promoDebut !== '' || promoFin !== '';
+
+        if (hasPromo) {
+            if (promoPct === '') {
+                showError('promo-pct', 'Veuillez saisir le pourcentage de réduction.');
+                isValid = false;
+            } else {
+                const pct = parseInt(promoPct);
+                if (isNaN(pct) || pct < 1 || pct > 100) {
+                    showError('promo-pct', 'La réduction doit être entre 1 et 100.');
+                    isValid = false;
+                }
+            }
+
+            if (promoDebut === '') {
+                showError('promo-debut', 'Veuillez saisir la date de début.');
+                isValid = false;
+            }
+            if (promoFin === '') {
+                showError('promo-fin', 'Veuillez saisir la date de fin.');
+                isValid = false;
+            }
+            if (promoDebut && promoFin && promoDebut >= promoFin) {
+                showError('promo-fin', 'La date de fin doit être après la date de début.');
+                isValid = false;
+            }
+        }
+
+        if (!isValid) {
+            e.preventDefault(); // Bloque l'envoi
+            const firstError = document.querySelector('.form-group.has-error');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+
+    // Efface l'erreur quand on commence à taper
+    document.querySelectorAll('input, select, textarea').forEach(input => {
+        input.addEventListener('input', function() {
+            const id = this.id;
+            // On mappe l'ID du champ vers l'ID du groupe d'erreur
+            let errorId = id;
+            if (id === 'auteur_id' || id === 'nouvel_auteur') errorId = 'auteur';
+            if (id === 'categorie_id' || id === 'nouvelle_categorie') errorId = 'categorie';
+            if (id === 'promo_pourcentage') errorId = 'promo-pct';
+            if (id === 'promo_date_debut') errorId = 'promo-debut';
+            if (id === 'promo_date_fin') errorId = 'promo-fin';
+            
+            clearError(errorId);
+        });
+    });
+</script>
 {% endblock %}

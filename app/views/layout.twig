@@ -107,6 +107,24 @@
             .grid-cards { grid-template-columns: 1fr; }
             main { padding: 20px !important; }
         }
+
+        /* Style pour les champs en erreur */
+.form-group.has-error input,
+.form-group.has-error select,
+.form-group.has-error textarea {
+    border-color: #DC2626 !important;
+    background-color: #FEF2F2 !important;
+}
+
+/* Style pour le message d'erreur sous le champ */
+.error-message {
+    color: #DC2626;
+    font-size: 13px;
+    margin-top: 6px;
+    display: none; /* Caché par défaut */
+    align-items: center;
+    gap: 5px;
+}
     </style>
 </head>
 <body>

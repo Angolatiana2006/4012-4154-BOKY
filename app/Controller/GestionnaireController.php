@@ -66,6 +66,34 @@ class GestionnaireController
             'promo_date_fin' => $requestData->promo_date_fin ?? null,
         ];
 
+                // --- VALIDATION SERVEUR ---
+        $errors = [];
+        if ($data['titre'] === '') $errors[] = "Le titre est obligatoire.";
+        if (empty($data['auteur_id']) && $data['nouvel_auteur'] === '') $errors[] = "L'auteur est obligatoire.";
+        if (empty($data['categorie_id']) && $data['nouvelle_categorie'] === '') $errors[] = "La catégorie est obligatoire.";
+        if (!is_numeric($data['prix']) || $data['prix'] <= 0) $errors[] = "Le prix doit être un nombre supérieur à 0.";
+        if (!is_numeric($data['stock_actuel']) || $data['stock_actuel'] < 0) $errors[] = "Le stock doit être un nombre positif.";
+
+        // Validation promo
+        $hasPromo = !empty($data['promo_pourcentage']) || !empty($data['promo_date_debut']) || !empty($data['promo_date_fin']);
+        if ($hasPromo) {
+            if (empty($data['promo_pourcentage'])) $errors[] = "Le pourcentage de réduction est requis.";
+            if (empty($data['promo_date_debut'])) $errors[] = "La date de début est requise.";
+            if (empty($data['promo_date_fin'])) $errors[] = "La date de fin est requise.";
+            if (!empty($data['promo_date_debut']) && !empty($data['promo_date_fin']) && $data['promo_date_debut'] >= $data['promo_date_fin']) {
+                $errors[] = "La date de fin doit être après la date de début.";
+            }
+        }
+
+        if (!empty($errors)) {
+            // On réaffiche le formulaire avec les erreurs et les données saisies
+            $formData = $this->service->getBookDataForForm();
+            $formData['error'] = implode("<br>", $errors);
+            $formData['old_input'] = $data;
+            $this->app->render('gestionnaire/book_form.twig', $formData);
+            return;
+        }
+
         $this->service->saveBook(
             $data,
             $_FILES['image_file'] ?? null,
@@ -99,6 +127,34 @@ class GestionnaireController
             'existing_image' => $requestData->existing_image ?? null,
         ];
 
+                // --- VALIDATION SERVEUR ---
+        $errors = [];
+        if ($data['titre'] === '') $errors[] = "Le titre est obligatoire.";
+        if (empty($data['auteur_id']) && $data['nouvel_auteur'] === '') $errors[] = "L'auteur est obligatoire.";
+        if (empty($data['categorie_id']) && $data['nouvelle_categorie'] === '') $errors[] = "La catégorie est obligatoire.";
+        if (!is_numeric($data['prix']) || $data['prix'] <= 0) $errors[] = "Le prix doit être un nombre supérieur à 0.";
+        if (!is_numeric($data['stock_actuel']) || $data['stock_actuel'] < 0) $errors[] = "Le stock doit être un nombre positif.";
+
+        // Validation promo
+        $hasPromo = !empty($data['promo_pourcentage']) || !empty($data['promo_date_debut']) || !empty($data['promo_date_fin']);
+        if ($hasPromo) {
+            if (empty($data['promo_pourcentage'])) $errors[] = "Le pourcentage de réduction est requis.";
+            if (empty($data['promo_date_debut'])) $errors[] = "La date de début est requise.";
+            if (empty($data['promo_date_fin'])) $errors[] = "La date de fin est requise.";
+            if (!empty($data['promo_date_debut']) && !empty($data['promo_date_fin']) && $data['promo_date_debut'] >= $data['promo_date_fin']) {
+                $errors[] = "La date de fin doit être après la date de début.";
+            }
+        }
+
+        if (!empty($errors)) {
+            // On réaffiche le formulaire avec les erreurs et les données saisies
+            $formData = $this->service->getBookDataForForm();
+            $formData['error'] = implode("<br>", $errors);
+            $formData['old_input'] = $data;
+            $this->app->render('gestionnaire/book_form.twig', $formData);
+            return;
+        }
+        
         $this->service->saveBook(
             $data,
             $_FILES['image_file'] ?? null,
