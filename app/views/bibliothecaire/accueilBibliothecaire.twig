@@ -3,6 +3,7 @@
 {% block title %}Tableau de bord - Bibliothécaire{% endblock %}
 
 {% block content %}
+
 <div style="max-width: 1300px; margin: 0 auto; display: flex; gap: 30px; align-items: flex-start;">
     
     <!-- SIDEBAR FILTRES (Gauche) -->
@@ -46,6 +47,31 @@
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
             <div>
                 <h2 style="margin: 0 0 10px 0;">Gestion des Commandes</h2>
+                <div style="max-width: 1300px; margin: 0 auto 20px auto; padding: 0 20px;">
+    <div class="breadcrumb">
+        <a href="/bibliothecaire">Accueil</a> 
+        <span>/</span> 
+        <span>Gestion des commandes</span>
+    </div>
+</div>
+        {% if app.request.query.get('success') %}
+            <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399; display: flex; align-items: center; gap: 10px;">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                Opération effectuée avec succès.
+            </div>
+        {% endif %}
+        {% if app.request.query.get('error') == 'not_paid' %}
+            <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171; display: flex; align-items: center; gap: 10px;">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                Impossible d'expédier une commande qui n'est pas "Payée".
+            </div>
+        {% endif %}
+        {% if app.request.query.get('error') == 'not_cancellable' %}
+            <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171; display: flex; align-items: center; gap: 10px;">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                Impossible d'annuler cette commande.
+            </div>
+        {% endif %}
                 <!-- Tri indépendant -->
                 <form action="/bibliothecaire" method="GET" id="sort-form" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <input type="hidden" name="search" value="{{ filters.search }}">
@@ -125,9 +151,15 @@
                             {% endif %}
                         </td>
                     </tr>
-                    {% else %}
+                                        {% else %}
                     <tr>
-                        <td colspan="7" style="padding: 30px; text-align: center; color: var(--text-muted);">Aucune commande ne correspond à vos critères.</td>
+                        <td colspan="7" style="padding: 60px 20px; text-align: center; color: var(--text-muted);">
+                            <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom: 15px; opacity: 0.5; display: inline-block;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                            </svg>
+                            <h3 style="margin: 0 0 10px 0; color: var(--text-main);">Aucune commande trouvée</h3>
+                            <p style="margin: 0; font-size: 14px;">Il n'y a pas de commandes correspondant à vos critères de recherche.</p>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
