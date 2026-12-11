@@ -1,0 +1,66 @@
+{% extends "layout.twig" %}
+
+{% block title %}Mon Profil - Bibliothèque{% endblock %}
+
+{% block content %}
+<div class="auth-container wide" style="max-width: 500px;">
+    <div class="header-title">Mon <span>Profil</span></div>
+
+    {# 1. Message de succès si modification sans changement de mot de passe #}
+    {% if app.request.query.get('success') %}
+        <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399;">
+            Votre profil a été mis à jour avec succès !
+        </div>
+    {% endif %}
+
+    {# 2. Message d'erreur global (si problème de validation) #}
+    {% if error %}
+        <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171;">
+            {{ error|raw }}
+        </div>
+    {% endif %}
+
+    <form action="/profil" method="POST" id="profile-form" novalidate>
+        <!-- NOM -->
+        <div class="form-group" id="group-nom">
+            <label for="nom">Nom complet *</label>
+            <input type="text" id="nom" name="nom" value="{{ user_data.nom }}" required>
+            <div class="error-text" id="error-nom" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
+        </div>
+
+        <!-- EMAIL -->
+        <div class="form-group" id="group-email">
+            <label for="email">Adresse e-mail *</label>
+            <input type="email" id="email" name="email" value="{{ user_data.email }}" required>
+            <div class="error-text" id="error-email" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
+        <h4 style="margin-top: 0; color: var(--text-muted); font-size: 14px; text-transform: uppercase;">Changer de mot de passe (Optionnel)</h4>
+
+        <!-- ANCIEN MOT DE PASSE -->
+        <div class="form-group" id="group-old_password">
+            <label for="old_password">Ancien mot de passe</label>
+            <input type="password" id="old_password" name="old_password" placeholder="Requis si changement de mot de passe">
+            <div class="error-text" id="error-old_password" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
+        </div>
+
+        <!-- NOUVEAU MOT DE PASSE -->
+        <div class="form-group" id="group-new_password">
+            <label for="new_password">Nouveau mot de passe</label>
+            <input type="password" id="new_password" name="new_password" placeholder="Laissez vide pour ne pas changer">
+            <div class="error-text" id="error-new_password" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
+        </div>
+
+        <button type="submit" class="btn-primary">Mettre à jour mon profil</button>
+    </form>
+
+    <div style="display: flex; justify-content: center; margin-top: 20px;">
+        <a href="/logout" style="color: #991B1B; font-weight: 600; text-decoration: none;">Se déconnecter</a>
+    </div>
+</div>
+
+<script>
+    // ... (ton script de validation existant)
+</script>
+{% endblock %}

@@ -115,7 +115,26 @@ Flight::route('GET /bibliothecaire/facture/@id', function($id) {
 });
 
 
+// Routes pour le profil (accessibles à tous les utilisateurs connectés)
+Flight::route('GET /profil', function() {
+    $auth = Flight::make(\App\Services\Auth::class);
+    if (!$auth->isLoggedIn()) {
+        Flight::redirect('/login');
+        return;
+    }
+    $controller = Flight::make(\App\Controller\ProfilController::class);
+    $controller->index();
+});
 
+Flight::route('POST /profil', function() {
+    $auth = Flight::make(\App\Services\Auth::class);
+    if (!$auth->isLoggedIn()) {
+        Flight::redirect('/login');
+        return;
+    }
+    $controller = Flight::make(\App\Controller\ProfilController::class);
+    $controller->update();
+});
 
 Flight::route('GET /visiteur', [VisiteurController::class, 'index']);
 Flight::route('GET /livre/@id', [VisiteurController::class, 'details']);

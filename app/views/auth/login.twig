@@ -6,12 +6,28 @@
 <div class="auth-container">
     <div class="logo">Boky<span>.</span></div>
 
-    <!-- Affichage des erreurs globales (retour du serveur) -->
+    <!-- Message de succès si le profil a été mis à jour -->
+    {% if app.request.query.get('updated') %}
+        <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399; font-size: 14px;">
+            Votre mot de passe a été modifié avec succès. Veuillez vous reconnecter avec vos nouveaux identifiants.
+        </div>
+    {% endif %}
+
+    <!-- Message de succès après inscription -->
+    {% if app.request.query.get('registered') %}
+        <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399; font-size: 14px;">
+            Votre compte a été créé avec succès. Vous pouvez maintenant vous connecter.
+        </div>
+    {% endif %}
+
     {% if error %}
     <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171; font-size: 14px;">
-        {{ error }}
+        {{ error|raw }}
     </div>
     {% endif %}
+
+
+  
 
     <form action="/login" method="POST" id="login-form" novalidate>
         <div class="form-group" id="group-email">
