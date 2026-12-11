@@ -27,38 +27,51 @@ class AuthController
     
         // Traite la connexion
         // Traite la connexion
-    public function login()
+        public function login()
     {
-        // 1. Récupération robuste des données POST
         $requestData = $this->app->request()->data;
-        $email = $requestData->email ?? $requestData['email'] ?? null;
-        $password = $requestData->password ?? $requestData['password'] ?? null;
+        $email = trim($requestData->email ?? $requestData['email'] ?? '');
+        $password = $requestData->password ?? $requestData['password'] ?? '';
 
-        // 2. On vérifie que les données existent et que l'authentification réussit
-        if ($email && $password && $this->auth->login($email, $password)) {
+        $errors = [];
+
+        // Validation email
+        if (empty($email)) {
+            $errors[] = "L'adresse e-mail est obligatoire.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = "Veuillez saisir une adresse e-mail valide (ex: nom@domaine.com).";
+        }
+
+        // Validation mot de passe
+        if (empty($password)) {
+            $errors[] = "Le mot de passe est obligatoire.";
+        }
+
+        if (!empty($errors)) {
+            $this->app->render('auth/login.twig', [
+                'error' => implode("<br>", $errors),
+                'show_header' => false
+            ]);
+            return;
+        }
+
+        // Tentative de connexion
+        if ($this->auth->login($email, $password)) {
             $user = $this->auth->getUser();
             
-            // 3. Redirection selon le rôle
             switch ($user['role_id']) {
-                case 1: // Admin
-                    $this->app->redirect('/admin/dashboard');
-                    break;
-                case 2: // Gestionnaire
-                    $this->app->redirect('/gestionnaire');
-                    break;
-                case 3: // Bibliothécaire
-                    $this->app->redirect('/bibliothecaire');
-                    break;
-                case 4: // Client
-                    $this->app->redirect('/visiteur');
-                    break;
-                default:
-                    $this->app->redirect('/'); 
-                    break;
+                case 1: $this->app->redirect('/admin/dashboard'); break;
+                case 2: $this->app->redirect('/gestionnaire'); break;
+                case 3: $this->app->redirect('/bibliothecaire'); break;
+                case 4: $this->app->redirect('/visiteur'); break;
+                default: $this->app->redirect('/'); break;
             }
         } else {
-            // 4. En cas d'échec, on réaffiche le formulaire avec un message d'erreur
-            $this->app->render('auth/login.twig', ['error' => 'Email ou mot de passe incorrect.']);
+            // Message générique pour ne pas révéler si l'email ou le mot de passe est faux
+            $this->app->render('auth/login.twig', [
+                'error' => 'Identifiant invalide.',
+                'show_header' => false
+            ]);
         }
     }
 

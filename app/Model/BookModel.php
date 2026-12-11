@@ -16,7 +16,7 @@ class BookModel
 
     // --- LECTURE DES LIVRES ---
     
-    public function getBooks(array $filters): array
+        public function getBooks(array $filters): array
     {
         $query = "
             SELECT b.*, a.nom AS auteur_nom, c.nom AS categorie_nom,
@@ -28,6 +28,7 @@ class BookModel
         ";
         $params = [];
 
+        // Recherche par Titre ou Auteur
         if (!empty($filters['search'])) {
             $query .= " AND (b.titre LIKE ? OR a.nom LIKE ?)";
             $params[] = "%{$filters['search']}%";
@@ -110,8 +111,6 @@ class BookModel
         $this->db->runQuery("DELETE FROM books WHERE id = ?", [$id]);
     }
 
-    // --- PROMOTIONS ---
-
     public function addPromotion(int $book_id, int $pct, string $date_debut, string $date_fin): void
     {
         $this->db->runQuery(
@@ -119,7 +118,6 @@ class BookModel
             [$book_id, $pct, $date_debut, $date_fin]
         );
     }
-
     public function updatePromotion(int $promo_id, int $pct, string $date_debut, string $date_fin): void
     {
         $this->db->runQuery(

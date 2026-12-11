@@ -37,13 +37,12 @@ class OrderModel
             WHERE 1=1
         ";
         $params = [];
-
-        if (!empty($filters['search'])) {
-            $query .= " AND (c.nom LIKE ? OR u.nom LIKE ? OR CAST(o.id AS TEXT) LIKE ?)";
-            $params[] = "%{$filters['search']}%";
-            $params[] = "%{$filters['search']}%";
-            $params[] = "%{$filters['search']}%";
-        }
+if (!empty($filters['search'])) {
+    $search = '%' . trim($filters['search']) . '%';
+   $query .= " AND (c.nom LIKE ? OR CAST(o.id AS TEXT) LIKE ?)";
+$params[] = "%{$filters['search']}%";
+$params[] = "%{$filters['search']}%";
+}
 
         if (!empty($filters['statut_id'])) {
             $query .= " AND os.id = ?";
@@ -70,6 +69,7 @@ class OrderModel
         $params[] = $limit;
         $params[] = $offset;
 
+        
         return $this->db->fetchAll($query, $params);
     }
 
@@ -152,11 +152,11 @@ class OrderModel
         return $this->db->fetchAll("SELECT id, titre, prix, stock_actuel FROM books WHERE stock_actuel > 0");
     }
 
-    public function createClient(string $nom): int
-    {
-        $this->db->runQuery("INSERT INTO clients (nom) VALUES (?)", [$nom]);
-        return (int) $this->db->lastInsertId();
-    }
+ public function createClient(string $nom): int
+{
+    $this->db->runQuery("INSERT INTO clients (nom) VALUES (?)", [$nom]);
+    return (int) $this->db->lastInsertId();
+}
 
     public function createOrder(int $client_id, int $user_id, int $total, string $mode_achat): int
     {

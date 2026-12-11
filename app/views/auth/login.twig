@@ -6,27 +6,46 @@
 <div class="auth-container">
     <div class="logo">Boky<span>.</span></div>
 
+    <!-- Message de succès si le profil a été mis à jour -->
+    {% if app.request.query.get('updated') %}
+        <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399; font-size: 14px;">
+            Votre mot de passe a été modifié avec succès. Veuillez vous reconnecter avec vos nouveaux identifiants.
+        </div>
+    {% endif %}
+
+    <!-- Message de succès après inscription -->
+    {% if app.request.query.get('registered') %}
+        <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399; font-size: 14px;">
+            Votre compte a été créé avec succès. Vous pouvez maintenant vous connecter.
+        </div>
+    {% endif %}
+
     {% if error %}
-    <div class="error-message">
-        {{ error }}
+    <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171; font-size: 14px;">
+        {{ error|raw }}
     </div>
     {% endif %}
 
-    <form action="/login" method="POST">
-        <div class="form-group">
+
+  
+
+    <form action="/login" method="POST" id="login-form" novalidate>
+        <div class="form-group" id="group-email">
             <label for="email">Adresse e-mail</label>
             <div class="input-wrapper">
                 <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
                 <input type="email" id="email" name="email" class="with-icon" placeholder="votre@email.com" required>
             </div>
+            <div class="error-text" id="error-email" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" id="group-password">
             <label for="password">Mot de passe</label>
             <div class="input-wrapper">
                 <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
                 <input type="password" id="password" name="password" class="with-icon" placeholder="••••••••" required>
             </div>
+            <div class="error-text" id="error-password" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
         </div>
 
         <button type="submit" class="btn-primary">Se connecter</button>
@@ -40,4 +59,76 @@
         </a>
     </div>
 </div>
+
+<script>
+    const form = document.getElementById('login-form');
+    
+    function showError(fieldId, message) {
+        const group = document.getElementById('group-' + fieldId);
+        const errorDiv = document.getElementById('error-' + fieldId);
+        
+        if (group) group.classList.add('has-error');
+        if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    }
+    
+    function clearError(fieldId) {
+        const group = document.getElementById('group-' + fieldId);
+        const errorDiv = document.getElementById('error-' + fieldId);
+        
+        if (group) group.classList.remove('has-error');
+        if (errorDiv) errorDiv.style.display = 'none';
+    }
+
+    function clearAllErrors() {
+        document.querySelectorAll('.form-group').forEach(g => g.classList.remove('has-error'));
+        document.querySelectorAll('.error-text').forEach(e => e.style.display = 'none');
+    }
+
+    // Validation du format email
+    function isValidEmail(email) {
+        // Regex basique pour vérifier le format email
+        const regex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        return regex.test(email);
+    }
+
+    form.addEventListener('submit', function(e) {
+        clearAllErrors();
+        let isValid = true;
+
+        // 1. Email
+        const email = document.getElementById('email').value.trim();
+        if (email === '') {
+            showError('email', 'L\'adresse e-mail est obligatoire.');
+            isValid = false;
+        } else if (!isValidEmail(email)) {
+            showError('email', 'Veuillez saisir une adresse e-mail valide (ex: nom@domaine.com).');
+            isValid = false;
+        }
+
+        // 2. Mot de passe
+        const password = document.getElementById('password').value;
+        if (password === '') {
+            showError('password', 'Le mot de passe est obligatoire.');
+            isValid = false;
+        }
+
+        if (!isValid) {
+            e.preventDefault(); // Bloque l'envoi
+            const firstError = document.querySelector('.form-group.has-error');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+
+    // Effacer les erreurs quand on tape
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', function() {
+            clearError(this.id);
+        });
+    });
+</script>
 {% endblock %}
