@@ -9,10 +9,18 @@
     <div class="auth-container wide" style="flex: 1; max-width: 100%;">
         <div class="header-title">Nouvelle Vente <span>Sur Place</span></div>
 
+        <!-- Affichage des erreurs globales (retour du serveur) -->
+        {% if error %}
+            <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171;">
+                {{ error }}
+            </div>
+        {% endif %}
+
         <form action="/bibliothecaire/add-order" method="POST" id="order-form">
-            <div class="form-group">
+            <div class="form-group" id="group-nom-client">
                 <label for="nom_client">Nom du client</label>
                 <input type="text" id="nom_client" name="nom_client" required placeholder="Ex: Jean Dupont">
+                <div class="error-message-text" id="error-nom-client" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
             </div>
 
             <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
@@ -20,15 +28,21 @@
 
             <div id="items-container">
                 <div class="item-row" style="display: flex; gap: 10px; margin-bottom: 10px;">
-                    <select name="book_id[]" class="book-select" required style="flex: 2; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
-                        <option value="" disabled selected>-- Choisir un livre --</option>
-                        {% for book in books %}
-                            <option value="{{ book.id }}" data-prix="{{ book.prix }}" data-titre="{{ book.titre }}">
-                                {{ book.titre }} (Stock: {{ book.stock_actuel }}) - {{ book.prix|number_format(0, ',', ' ') }} Ar
-                            </option>
-                        {% endfor %}
-                    </select>
-                    <input type="number" name="quantite[]" class="qty-input" value="1" min="1" required style="flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+                    <div style="flex: 2;">
+                        <select name="book_id[]" class="book-select" required style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+                            <option value="" disabled selected>-- Choisir un livre --</option>
+                            {% for book in books %}
+                                <option value="{{ book.id }}" data-prix="{{ book.prix }}" data-titre="{{ book.titre }}" data-stock="{{ book.stock_actuel }}">
+                                    {{ book.titre }} (Stock: {{ book.stock_actuel }}) - {{ book.prix|number_format(0, ',', ' ') }} Ar
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="error-message-text error-book" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
+                    </div>
+                    <div style="flex: 1;">
+                        <input type="number" name="quantite[]" class="qty-input" value="1" min="1" required style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+                        <div class="error-message-text error-qty" style="color: #DC2626; font-size: 12px; margin-top: 5px; display: none;"></div>
+                    </div>
                     <button type="button" class="btn-remove" style="background: #FEE2E2; color: #991B1B; border: none; border-radius: 8px; padding: 0 15px; cursor: pointer;">X</button>
                 </div>
             </div>
@@ -60,8 +74,81 @@
     const container = document.getElementById('items-container');
     const factureLines = document.getElementById('facture-lines');
     const factureTotal = document.getElementById('facture-total');
+    const form = document.getElementById('order-form');
 
-    // Ajouter une ligne
+    // --- Fonctions de validation ---
+    function validateNomClient() {
+        const input = document.getElementById('nom_client');
+        const errorDiv = document.getElementById('error-nom-client');
+        if (input.value.trim() === '') {
+            errorDiv.textContent = "Le nom du client est obligatoire.";
+            errorDiv.style.display = 'block';
+            return false;
+        }
+        errorDiv.style.display = 'none';
+        return true;
+    }
+
+    function validateLignes() {
+        let isValid = true;
+        const rows = document.querySelectorAll('.item-row');
+        
+        rows.forEach(row => {
+            const select = row.querySelector('.book-select');
+            const errorBook = row.querySelector('.error-book');
+            const qtyInput = row.querySelector('.qty-input');
+            const errorQty = row.querySelector('.error-qty');
+
+            // Vérifier le livre
+            if (!select.value) {
+                errorBook.textContent = "Veuillez choisir un livre.";
+                errorBook.style.display = 'block';
+                isValid = false;
+            } else {
+                errorBook.style.display = 'none';
+            }
+
+            // Vérifier la quantité
+            if (!qtyInput.value || parseInt(qtyInput.value) <= 0) {
+                errorQty.textContent = "Quantité invalide.";
+                errorQty.style.display = 'block';
+                isValid = false;
+            } else {
+                // Vérifier le stock disponible
+                const option = select.options[select.selectedIndex];
+                const stock = parseInt(option.dataset.stock);
+                if (parseInt(qtyInput.value) > stock) {
+                    errorQty.textContent = "Stock insuffisant (max: " + stock + ").";
+                    errorQty.style.display = 'block';
+                    isValid = false;
+                } else {
+                    errorQty.style.display = 'none';
+                }
+            }
+        });
+
+        return isValid;
+    }
+
+    // Validation à la soumission
+    form.addEventListener('submit', function(e) {
+        const isNomValid = validateNomClient();
+        const isLignesValid = validateLignes();
+
+        if (!isNomValid || !isLignesValid) {
+            e.preventDefault(); // Bloque l'envoi si erreur
+            // Scroll vers le premier champ en erreur
+            const firstError = document.querySelector('.error-message-text[style*="display: block"]');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+
+    // Validation en temps réel (quand on quitte le champ)
+    document.getElementById('nom_client').addEventListener('blur', validateNomClient);
+
+    // --- Gestion de la facture ---
     document.getElementById('add-item').addEventListener('click', function() {
         const newRow = document.createElement('div');
         newRow.className = 'item-row';
@@ -71,11 +158,15 @@
         
         const templateRow = container.querySelector('.item-row');
         newRow.innerHTML = templateRow.innerHTML;
+        
+        // Réinitialiser le select de la nouvelle ligne
+        newRow.querySelector('.book-select').selectedIndex = 0;
+        newRow.querySelector('.qty-input').value = 1;
+        
         container.appendChild(newRow);
         updateFacture();
     });
 
-    // Supprimer une ligne
     container.addEventListener('click', function(e) {
         if (e.target.classList.contains('btn-remove')) {
             const rows = document.querySelectorAll('.item-row');
@@ -86,7 +177,6 @@
         }
     });
 
-    // Mettre à jour la facture à chaque changement
     container.addEventListener('change', updateFacture);
     container.addEventListener('input', updateFacture);
 

@@ -51,7 +51,7 @@ class BibliothecaireController
         $this->app->render('bibliothecaire/add_order.twig', $data);
     }
 
-    public function addOrder()
+     public function addOrder()
     {
         $auth = Flight::make(Auth::class);
         $user = $auth->getUser();
@@ -61,10 +61,46 @@ class BibliothecaireController
             return;
         }
 
+        $nom_client = trim($this->app->request()->data->nom_client ?? '');
+        $book_ids = $this->app->request()->data->book_id ?? [];
+        $quantites = $this->app->request()->data->quantite ?? [];
+
+        // Validation serveur
+        $errors = [];
+        
+        if (empty($nom_client)) {
+            $errors[] = "Le nom du client est obligatoire.";
+        }
+
+        $validBooks = false;
+        foreach ($book_ids as $index => $book_id) {
+            if (!empty($book_id) && isset($quantites[$index]) && (int)$quantites[$index] > 0) {
+                $validBooks = true;
+                break;
+            }
+        }
+
+        if (!$validBooks) {
+            $errors[] = "Veuillez sélectionner au moins un livre avec une quantité valide.";
+        }
+
+        if (!empty($errors)) {
+            // On renvoie le formulaire avec les erreurs et les données précédentes
+            $data = $this->service->getAddOrderData();
+            $data['error'] = implode("<br>", $errors);
+            $data['old_input'] = [
+                'nom_client' => $nom_client,
+                'book_ids' => $book_ids,
+                'quantites' => $quantites
+            ];
+            $this->app->render('bibliothecaire/add_order.twig', $data);
+            return;
+        }
+
         $success = $this->service->createOrderOnSite(
-            $this->app->request()->data->nom_client,
-            $this->app->request()->data->book_id ?? [],
-            $this->app->request()->data->quantite ?? [],
+            $nom_client,
+            $book_ids,
+            $quantites,
             (int) $user['id']
         );
 
