@@ -1,1 +1,698 @@
-bienvenue admin
+{% extends "layout.twig" %}
+
+{% block title %}Tableau de bord - Admin{% endblock %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+.dashboard-container {
+    max-width: 1350px;
+    margin: 0 auto;
+    padding: 25px;
+    color: #333;
+}
+
+.fil-ariane {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #888;
+}
+
+.fil-ariane a {
+    color: #D98C15;
+    text-decoration: none;
+}
+
+.fil-ariane a:hover {
+    text-decoration: underline;
+}
+
+.message {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.message-succes {
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #BBF7D0;
+}
+
+.message-erreur {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.dashboard-header h1 {
+    font-size: 25px;
+    margin: 0;
+}
+
+.dashboard-header p {
+    color: #888;
+    margin: 6px 0 0;
+    font-size: 14px;
+}
+
+.period-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.period-form select,
+.period-form input {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    outline: none;
+}
+
+.period-form button {
+    padding: 10px 16px;
+    background: #F5A623;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.period-form button:hover {
+    background: #D98C15;
+}
+
+.custom-dates {
+    display: none;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.custom-dates.show {
+    display: flex;
+}
+
+.cards-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    border: 1px solid #f1f1f1;
+}
+
+.stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 23px;
+    background: #FFF4E5;
+    color: #F5A623;
+    flex-shrink: 0;
+}
+
+.stat-info h3 {
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+}
+
+.stat-info p {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 0;
+    color: #333;
+}
+
+.stat-info small {
+    color: #999;
+    font-size: 11px;
+}
+
+.chart-box,
+.table-box,
+.alert-box {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    border: 1px solid #f1f1f1;
+    margin-bottom: 25px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.section-heading h3 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.section-heading small {
+    color: #999;
+}
+
+.section-heading a {
+    color: #D98C15;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.section-heading a:hover {
+    text-decoration: underline;
+}
+
+.chart-container {
+    position: relative;
+    height: 320px;
+    width: 100%;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.dashboard-table th {
+    background: #fafafa;
+    color: #777;
+    font-size: 12px;
+    text-align: left;
+    padding: 14px;
+    text-transform: uppercase;
+}
+
+.dashboard-table td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+}
+
+.dashboard-table tr:last-child td {
+    border-bottom: none;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    background: #FFF4E5;
+    color: #B7791F;
+}
+
+.stock-badge {
+    background: #FEE2E2;
+    color: #991B1B;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.stock-ok {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.empty-message {
+    text-align: center;
+    color: #888;
+    padding: 25px !important;
+}
+
+.empty-message strong {
+    display: block;
+    color: #555;
+    margin-bottom: 7px;
+}
+
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+.chargement {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,.8);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    color: #333;
+    font-size: 14px;
+}
+
+.chargement.actif {
+    display: flex;
+}
+
+.spinner {
+    width: 38px;
+    height: 38px;
+    border: 4px solid #eee;
+    border-top-color: #F5A623;
+    border-radius: 50%;
+    animation: tourner .8s linear infinite;
+}
+
+@keyframes tourner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 1000px) {
+    .cards-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-container {
+        padding: 12px;
+    }
+
+    .cards-row {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header h1 {
+        font-size: 21px;
+    }
+
+    .period-form {
+        width: 100%;
+    }
+
+    .period-form select,
+    .period-form input {
+        max-width: 100%;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+
+    .chart-box,
+    .table-box,
+    .alert-box {
+        padding: 15px;
+    }
+}
+</style>
+
+<div class="dashboard-container">
+
+    <nav class="fil-ariane" aria-label="Fil d'Ariane">
+        <span>Tableau de bord</span>
+    </nav>
+
+    {% if message_succes %}
+        <div class="message message-succes" role="status">
+            ✓ {{ message_succes }}
+        </div>
+    {% endif %}
+
+    {% if message_erreur %}
+        <div class="message message-erreur" role="alert">
+            ⚠ {{ message_erreur }}
+        </div>
+    {% endif %}
+
+    <div class="dashboard-header">
+
+        <div>
+            <h1>Tableau de bord</h1>
+            <p>Vue générale de la gestion de votre bibliothèque.</p>
+        </div>
+
+        <form action="/admin/dashboard"
+              method="GET"
+              class="period-form"
+              id="periodForm">
+
+            <select name="periode" id="periodeSelect">
+
+                <option value="jour"
+                    {{ periode == 'jour' ? 'selected' : '' }}>
+                    Aujourd'hui
+                </option>
+
+                <option value="mois"
+                    {{ periode == 'mois' ? 'selected' : '' }}>
+                    Ce mois
+                </option>
+
+                <option value="annee"
+                    {{ periode == 'annee' ? 'selected' : '' }}>
+                    Cette année
+                </option>
+
+                <option value="tout"
+                    {{ periode == 'tout' ? 'selected' : '' }}>
+                    Toute la période
+                </option>
+
+                <option value="personnalisee"
+                    {{ periode == 'personnalisee' ? 'selected' : '' }}>
+                    Personnalisée
+                </option>
+
+            </select>
+
+            <div class="custom-dates {{ periode == 'personnalisee' ? 'show' : '' }}"
+                 id="customDates">
+
+                <input type="date"
+                       name="debut"
+                       value="{{ debut|default('') }}"
+                       aria-label="Date de début">
+
+                <input type="date"
+                       name="fin"
+                       value="{{ fin|default('') }}"
+                       aria-label="Date de fin">
+
+            </div>
+
+            <button type="submit">Appliquer</button>
+
+        </form>
+
+    </div>
+
+    <div class="cards-row">
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <h3>Commandes du jour</h3>
+                <p>{{ commandes_jour|default(0) }}</p>
+                <small>Depuis aujourd'hui</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <h3>Chiffre d'affaires</h3>
+                <p>{{ ca_total|default(0)|number_format(0, ',', ' ') }} Ar</p>
+                <small>Selon la période choisie</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <h3>Commandes en attente</h3>
+                <p>{{ commandes_attente|default(0) }}</p>
+                <small>Selon la période choisie</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <h3>Livres en stock</h3>
+                <p>{{ total_stock|default(0) }}</p>
+                <small>Quantité totale disponible</small>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="chart-box">
+
+        <div class="section-heading">
+            <h3>Évolution du chiffre d'affaires</h3>
+            <small>En Ariary (Ar)</small>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="chartCA"></canvas>
+        </div>
+
+    </div>
+
+    <div class="bottom-grid">
+
+        <div class="table-box">
+
+            <div class="section-heading">
+                <h3>Dernières commandes</h3>
+
+                <a href="/admin/commandes">
+                    Voir toutes les commandes
+                </a>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Date</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for commande in dernieres_commandes %}
+
+                            <tr>
+                                <td>{{ commande.client|default('Client inconnu') }}</td>
+
+                                <td>{{ commande.date_creation }}</td>
+
+                                <td>
+                                    <strong>
+                                        {{ commande.total|number_format(0, ',', ' ') }} Ar
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <span class="status-badge">
+                                        {{ commande.statut|default('Non défini') }}
+                                    </span>
+                                </td>
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="4" class="empty-message">
+                                    <strong>Aucune commande trouvée.</strong>
+                                    Les dernières commandes apparaîtront ici.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="alert-box">
+
+            <div class="section-heading">
+                <h3>Alertes de stock</h3>
+                <small>{{ ruptures|length }} livres concernés</small>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Livre</th>
+                            <th>Stock</th>
+                            <th>État</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for livre in ruptures %}
+
+                            <tr>
+                                <td>{{ livre.titre }}</td>
+
+                                <td>
+                                    <strong>{{ livre.stock_actuel }}</strong>
+                                </td>
+
+                                <td>
+                                    {% if livre.stock_actuel == 0 %}
+                                        <span class="stock-badge">
+                                            Épuisé
+                                        </span>
+                                    {% else %}
+                                        <span class="stock-badge">
+                                            Stock faible
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="3" class="empty-message">
+                                    <strong>✓ Aucun livre en stock faible.</strong>
+                                    Tous les livres ont un stock suffisant.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="chargement" id="chargement" aria-live="polite">
+    <div class="spinner"></div>
+    <span>Actualisation du tableau de bord...</span>
+</div>
+
+<script>
+const periodeSelect = document.getElementById('periodeSelect');
+const customDates = document.getElementById('customDates');
+const periodForm = document.getElementById('periodForm');
+const chargement = document.getElementById('chargement');
+
+periodeSelect.addEventListener('change', function () {
+    if (this.value === 'personnalisee') {
+        customDates.classList.add('show');
+    } else {
+        customDates.classList.remove('show');
+    }
+});
+
+periodForm.addEventListener('submit', function () {
+    chargement.classList.add('actif');
+});
+
+const evolution = {{ evolution|raw }};
+const labels = evolution.map(item => item.periode);
+const valeurs = evolution.map(item => Number(item.total));
+const ctx = document.getElementById('chartCA');
+
+if (ctx) {
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Chiffre d'affaires (Ar)",
+                data: valeurs,
+                borderColor: '#F5A623',
+                backgroundColor: 'rgba(245, 166, 35, 0.12)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.parsed.y.toLocaleString('fr-FR') + ' Ar';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value.toLocaleString('fr-FR') + ' Ar';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+
+{% endblock %}

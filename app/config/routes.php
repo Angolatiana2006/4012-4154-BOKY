@@ -4,6 +4,7 @@ use App\Controller\AuthController;
 use App\Middleware\AuthMiddleware;
 use App\Controller\RegisterController;
 use App\Controller\AdminUserController;
+use App\Controller\AdminController;
 use App\Controller\GestionnaireController;
 use App\Controller\BibliothecaireController;
 use App\Controller\VisiteurController;
@@ -37,6 +38,21 @@ Flight::route('POST /admin/users/create', function() {
     $controller = Flight::make(AdminUserController::class);
     $controller->create();
 });
+
+Flight::route('GET /admin/dashboard', function() {
+    AuthMiddleware::requireRole(1);
+    $controller = Flight::make(\App\Controller\AdminController::class);
+    $controller->dashboard();
+});
+
+
+Flight::route('GET /admin/commandes', function() {
+    AuthMiddleware::requireRole(1);
+    $controller = Flight::make(AdminController::class);
+    $controller->commandes();
+});
+
+
 
 // Gestionnaire (role_id = 2)
 Flight::route('GET /gestionnaire', function() {
@@ -109,6 +125,7 @@ Flight::route('GET /bibliothecaire/expedier/@id', function($id) {
 
 
 
+// --- ROUTES VISITEUR ---
 Flight::route('GET /visiteur', [VisiteurController::class, 'index']);
 Flight::route('GET /livre/@id', [VisiteurController::class, 'details']);
 Flight::route('GET /livre/@id/commander', [VisiteurController::class, 'commande']);
@@ -116,4 +133,8 @@ Flight::route('GET /panier', [VisiteurController::class, 'panier']);
 Flight::route('GET /panier/supprimer/@id', [VisiteurController::class, 'supprimerDuPanier']);
 Flight::route('GET /commander/valider', [VisiteurController::class, 'validerCommande']);
 Flight::route('GET /mes-commandes', [VisiteurController::class, 'mesCommandes']);
+
+// Nouvelle route : afficher le détail d'une commande
+Flight::route('GET /commande/detail/@id', [VisiteurController::class, 'detailCommande']);
+
 Flight::route('GET /commande/annuler/@id', [VisiteurController::class, 'annulerCommande']);

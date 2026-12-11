@@ -27,11 +27,12 @@ class LivreModel
 
     public function getLivres($auteur_id = null, $prix_filtre = null, $search = null)
     {
-        $sql = "SELECT b.*, a.nom AS auteur_nom, c.nom AS categorie_nom 
-                FROM books b 
-                JOIN auteurs a ON b.auteur_id = a.id 
+        $sql = "SELECT b.*, a.nom AS auteur_nom, c.nom AS categorie_nom
+                FROM books b
+                JOIN auteurs a ON b.auteur_id = a.id
                 JOIN categories c ON b.categorie_id = c.id
                 WHERE 1=1";
+
         $params = [];
 
         if ($auteur_id) {
@@ -39,9 +40,9 @@ class LivreModel
             $params[] = $auteur_id;
         }
 
-        if ($search) {
+        if ($search !== null && trim($search) !== '') {
             $sql .= " AND b.titre LIKE ?";
-            $params[] = "%$search%";
+            $params[] = '%' . trim($search) . '%';
         }
 
         if ($prix_filtre === 'moins_cher') {
@@ -49,7 +50,6 @@ class LivreModel
         } elseif ($prix_filtre === 'plus_cher') {
             $sql .= " ORDER BY b.prix DESC";
         } else {
-
             $sql .= " ORDER BY c.nom ASC, b.titre ASC";
         }
 

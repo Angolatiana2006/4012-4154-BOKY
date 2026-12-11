@@ -1,0 +1,350 @@
+{% extends "layout.twig" %}
+
+{% block title %}Liste des commandes - Admin{% endblock %}
+
+{% block content %}
+
+<style>
+.commandes-container {
+    max-width: 1350px;
+    margin: auto;
+    padding: 25px;
+    color: #333;
+}
+
+.commandes-header {
+    margin-bottom: 25px;
+}
+
+.commandes-header h1 {
+    font-size: 25px;
+}
+
+.commandes-header p {
+    color: #888;
+}
+
+.fil-ariane {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #888;
+}
+
+.fil-ariane a {
+    color: #D98C15;
+    text-decoration: none;
+}
+
+.fil-ariane a:hover {
+    text-decoration: underline;
+}
+
+.message {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.message-succes {
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #BBF7D0;
+}
+
+.message-erreur {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+}
+
+.filtres {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.filtres input,
+.filtres select {
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+}
+
+.filtres input {
+    min-width: 260px;
+}
+
+.filtres button {
+    background: #F5A623;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    cursor: pointer;
+}
+
+.filtres button:hover {
+    background: #D98C15;
+}
+
+.bouton-reinitialiser {
+    display: inline-flex;
+    align-items: center;
+    padding: 11px 18px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    color: #555;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.table-box {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.05);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th {
+    background: #fafafa;
+    color: #777;
+    text-align: left;
+    padding: 14px;
+    font-size: 12px;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+}
+
+.statut {
+    display: inline-block;
+    background: #FFF4E5;
+    color: #B7791F;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.vide {
+    text-align: center;
+    color: #888;
+    padding: 30px;
+}
+
+.vide strong {
+    display: block;
+    color: #555;
+    margin-bottom: 7px;
+}
+
+.chargement {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,.8);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    color: #333;
+    font-size: 14px;
+}
+
+.chargement.actif {
+    display: flex;
+}
+
+.spinner {
+    width: 38px;
+    height: 38px;
+    border: 4px solid #eee;
+    border-top-color: #F5A623;
+    border-radius: 50%;
+    animation: tourner .8s linear infinite;
+}
+
+@keyframes tourner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 600px) {
+    .commandes-container {
+        padding: 12px;
+    }
+
+    .filtres {
+        flex-direction: column;
+    }
+
+    .filtres input,
+    .filtres select,
+    .filtres button,
+    .bouton-reinitialiser {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .table-box {
+        padding: 12px;
+    }
+}
+</style>
+
+<div class="commandes-container">
+
+    <nav class="fil-ariane" aria-label="Fil d'Ariane">
+        <a href="/admin/dashboard">Tableau de bord</a>
+        <span aria-hidden="true">›</span>
+        <span>Gestion des commandes</span>
+    </nav>
+
+    <div class="commandes-header">
+        <h1>Gestion des commandes</h1>
+        <p>Consultez toutes les commandes de la bibliothèque.</p>
+    </div>
+
+    {% if message_succes %}
+        <div class="message message-succes" role="status">
+            ✓ {{ message_succes }}
+        </div>
+    {% endif %}
+
+    {% if message_erreur %}
+        <div class="message message-erreur" role="alert">
+            ⚠ {{ message_erreur }}
+        </div>
+    {% endif %}
+
+    <form action="/admin/commandes"
+          method="GET"
+          class="filtres"
+          id="formFiltres">
+
+        <input
+            type="text"
+            name="recherche"
+            placeholder="Rechercher une commande ou un client..."
+            value="{{ recherche|default('') }}"
+            aria-label="Rechercher une commande ou un client"
+        >
+
+        <select name="statut" aria-label="Filtrer par statut">
+            <option value="">Tous les statuts</option>
+
+            {% for s in [
+                'En attente',
+                'Payée',
+                'Expédiée',
+                'Annulée',
+                'Retirée en magasin'
+            ] %}
+
+                <option value="{{ s }}"
+                    {{ statut_selectionne == s ? 'selected' : '' }}>
+                    {{ s }}
+                </option>
+
+            {% endfor %}
+        </select>
+
+        <button type="submit">Rechercher</button>
+
+        <a href="/admin/commandes" class="bouton-reinitialiser">
+            Réinitialiser les filtres
+        </a>
+
+    </form>
+
+    <div class="table-box">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>N° commande</th>
+                    <th>Client</th>
+                    <th>Date</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for commande in commandes %}
+
+                    <tr>
+                        <td>CMD{{ commande.id }}</td>
+
+                        <td>{{ commande.client|default('Client inconnu') }}</td>
+
+                        <td>{{ commande.date_creation }}</td>
+
+                        <td>
+                            <strong>
+                                {{ commande.total|number_format(0, ',', ' ') }} Ar
+                            </strong>
+                        </td>
+
+                        <td>
+                            <span class="statut">
+                                {{ commande.statut|default('Non défini') }}
+                            </span>
+                        </td>
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="5" class="vide">
+                            <strong>Aucune commande trouvée.</strong>
+                            {% if recherche or statut_selectionne %}
+                                Essaie de modifier ta recherche ou de réinitialiser les filtres.
+                            {% else %}
+                                Les commandes apparaîtront ici lorsqu'un client en aura créé une.
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<div class="chargement" id="chargement" aria-live="polite">
+    <div class="spinner"></div>
+    <span>Recherche des commandes en cours...</span>
+</div>
+
+<script>
+const formFiltres = document.getElementById('formFiltres');
+const chargement = document.getElementById('chargement');
+
+formFiltres.addEventListener('submit', function () {
+    chargement.classList.add('actif');
+});
+</script>
+
+{% endblock %}

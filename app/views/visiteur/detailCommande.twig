@@ -1,0 +1,291 @@
+{% extends "layout.twig" %}
+
+{% block title %}Détail de la commande{% endblock %}
+
+{% block content %}
+
+<style>
+.detail-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 25px;
+}
+
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 25px;
+    font-size: 14px;
+    color: #777;
+}
+
+.breadcrumb a {
+    color: #d97706;
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.detail-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+
+.detail-card h3 {
+    margin-top: 0;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 12px;
+}
+
+.client-info p {
+    margin: 10px 0;
+    color: #555;
+}
+
+.detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.detail-table th {
+    background: #F9FAFB;
+    text-align: left;
+    padding: 14px;
+}
+
+.detail-table td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+.book-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.book-info img {
+    width: 50px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.total-section {
+    text-align: right;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 2px solid #eee;
+}
+
+.total-section strong {
+    font-size: 23px;
+    color: #d97706;
+}
+
+.back-btn {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #F5A623;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.status-badge {
+    display: inline-block;
+    background: #FEF3C7;
+    color: #92400E;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media(max-width: 600px) {
+    .detail-container {
+        padding: 12px;
+    }
+
+    .detail-card {
+        padding: 15px;
+    }
+}
+</style>
+
+<div class="detail-container">
+
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+
+        <a href="/visiteur">Accueil</a>
+
+        <span>›</span>
+
+        <a href="/mes-commandes">Mes commandes</a>
+
+        <span>›</span>
+
+        <span>Commande {{ commande.id }}</span>
+
+    </nav>
+
+    <div class="detail-header">
+
+        <div>
+
+            <h2 style="margin:0 0 8px;">
+                Détail de la commande
+            </h2>
+
+            <span style="color:#777;font-size:14px;">
+                Commandée le
+                {{ commande.date_creation|date("d/m/Y à H:i") }}
+            </span>
+
+        </div>
+
+        <span class="status-badge">
+            {{ commande.statut|default('Non défini') }}
+        </span>
+
+    </div>
+
+    <div class="detail-card client-info">
+
+        <h3>Informations du client</h3>
+
+        <p>
+            <strong>Nom :</strong>
+            {{ commande.client_nom }}
+        </p>
+
+        <p>
+            <strong>Email :</strong>
+            {{ commande.client_email }}
+        </p>
+
+        <p>
+            <strong>Mode d'achat :</strong>
+            {{ commande.mode_achat }}
+        </p>
+
+    </div>
+
+    <div class="detail-card">
+
+        <h3>Articles commandés</h3>
+
+        <div style="overflow-x:auto;">
+
+            <table class="detail-table">
+
+                <thead>
+                    <tr>
+                        <th>Livre</th>
+                        <th>Quantité</th>
+                        <th>Prix unitaire</th>
+                        <th>Sous-total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in details %}
+
+                        <tr>
+
+                            <td>
+
+                                <div class="book-info">
+
+                                    <img
+                                        src="{{ item.image_couverture|default('https://via.placeholder.com/50x70?text=?') }}"
+                                        alt="{{ item.titre }}"
+                                    >
+
+                                    <div>
+
+                                        <strong>{{ item.titre }}</strong>
+
+                                        <div style="font-size:12px;color:#777;margin-top:4px;">
+                                            {{ item.auteur_nom|default('Auteur inconnu') }}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>{{ item.quantite }}</td>
+
+                            <td>
+                                {{ item.prix_unitaire_achat }} Ar
+                            </td>
+
+                            <td style="font-weight:600;color:#d97706;">
+                                {{ item.prix_unitaire_achat * item.quantite }} Ar
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="4" style="text-align:center;padding:25px;">
+                                Aucun article dans cette commande.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="total-section">
+
+            <span style="font-size:15px;color:#666;">
+                Total de la commande :
+            </span>
+
+            <br><br>
+
+            <strong>{{ commande.total }} Ar</strong>
+
+        </div>
+
+    </div>
+
+    <div style="margin-top:20px;">
+
+        <a href="/mes-commandes" class="back-btn">
+            ← Retour à mes commandes
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
