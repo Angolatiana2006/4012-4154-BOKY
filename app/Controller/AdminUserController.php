@@ -51,6 +51,24 @@ class AdminUserController
             [$nom, $email, $hashedPassword, $role_id, $telephone]
         );
 
+        $auth = Flight::make(Auth::class);
+        $adminUser = $auth->getUser();
+        
+        if ($adminUser) {
+            $adminModel = new AdminModel($this->db);
+            
+            
+            $roleNames = [1 => 'Admin', 2 => 'Gestionnaire', 3 => 'Bibliothécaire', 4 => 'Visiteur'];
+            $roleNom = $roleNames[$role_id] ?? 'Inconnu';
+
+            $adminModel->enregistrerLog(
+                (int) $adminUser['id'], 
+                'ROLE_CHANGED',        
+                'user#' . $nom,         
+                'Création de compte avec le rôle : ' . $roleNom
+            );
+        }
+        
         // 4. Rediriger vers le dashboard avec succès
         $this->app->redirect('/admin/dashboard');
     }

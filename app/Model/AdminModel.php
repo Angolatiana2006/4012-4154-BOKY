@@ -219,4 +219,56 @@ class AdminModel
 
         return $this->db->fetchAll($sql, $params);
     }
+
+    public function getJournal($userId = null, $action = null, $debut = null, $fin = null)
+    {
+        $sql = "
+            SELECT
+                a.id,
+                a.action,
+                a.cible,
+                a.detail,
+                a.ip,
+                a.date_action,
+                COALESCE(u.nom, 'Anonyme / système') AS utilisateur,
+                u.email AS email_utilisateur
+            FROM audit_logs a
+            LEFT JOIN users u ON u.id = a.user_id
+            WHERE 1 = 1
+        ";
+
+        $params = [];
+
+        if ($userId !== null && $userId !== '') {
+           $sql .= " AND u.nom LIKE ?";
+            $params[] = '%' . $userId . '%';
+        }
+
+        if ($action !== null && $action !== '') {
+            $sql .= " AND a.action = ?";
+            $params[] = $action;
+        }
+
+        if ($debut) {
+            $sql .= " AND date(a.date_action) >= date(?)";
+            $params[] = $debut;
+        }
+
+        if ($fin) {
+            $sql .= " AND date(a.date_action) <= date(?)";
+            $params[] = $fin;
+        }
+
+        $sql .= " ORDER BY a.date_action DESC, a.id DESC";
+
+        return $this->db->fetchAll($sql, $params);
+    }
+
+    public function enregistrerLog($userId, $action, $cible = null, $detail = null)
+    {
+        $sql = "INSERT INTO audit_logs (user_id, action, cible, detail, ip, date_action) VALUES (?, ?, ?, ?, ?, datetime('now', 'localtime'))";
+
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        return $this->db->runQuery($sql, [$userId, $action, $cible, $detail, $ip]);
+    }
 }

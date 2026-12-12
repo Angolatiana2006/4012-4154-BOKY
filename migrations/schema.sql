@@ -135,3 +135,22 @@ CREATE TABLE book_history (
     FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
 );
+
+-- 14. Table du journal d'audit (sécurité)
+CREATE TABLE audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER,
+    action TEXT NOT NULL CHECK (action IN (
+        'LOGIN_FAILED',
+        'DELETE_ORDER',
+        'HARD_DELETE_ORDER',
+        'DELETE_BOOK',
+        'HARD_DELETE_BOOK',
+        'ROLE_CHANGED'
+    )),
+    cible TEXT,
+    detail TEXT,
+    ip TEXT,
+    date_action DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);

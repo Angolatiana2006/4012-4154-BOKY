@@ -5,6 +5,7 @@ namespace App\Controller;
 
 use App\Services\Auth;
 use flight\Engine;
+use App\Model\AdminModel;
 
 
 class AuthController
@@ -67,6 +68,16 @@ class AuthController
                 default: $this->app->redirect('/'); break;
             }
         } else {
+
+        $db = $this->app->db();
+        $adminModel = new AdminModel($db);
+        $userId = null;
+        $adminModel->enregistrerLog(
+             $userId,
+                'LOGIN_FAILED',
+                $email,
+                'Mot de passe incorrect'
+        );
             // Message générique pour ne pas révéler si l'email ou le mot de passe est faux
             $this->app->render('auth/login.twig', [
                 'error' => 'Identifiant invalide.',

@@ -52,6 +52,12 @@ Flight::route('GET /admin/commandes', function() {
     $controller->commandes();
 });
 
+Flight::route('GET /admin/journal', function() {
+    AuthMiddleware::requireRole(1);
+    $controller = Flight::make(AdminController::class);
+    $controller->journal();
+});
+
 
 
 // Gestionnaire (role_id = 2)

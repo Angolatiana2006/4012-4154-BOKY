@@ -185,6 +185,20 @@ class GestionnaireController
             return;
         }
 
+        $auth = Flight::make(Auth::class);
+        $user = $auth->getUser();
+        
+        if ($user) {
+            $adminModel = new \App\Model\AdminModel($this->app->db());
+            
+            $adminModel->enregistrerLog(
+                (int) $user['id'],
+                'DELETE_BOOK',
+                'book#' . $id,
+                'Livre supprimé définitivement par ' . $user['nom']
+            );
+        }
+
         $this->app->redirect('/gestionnaire?success=deleted');
     }
 }

@@ -103,3 +103,11 @@ INSERT INTO book_history (book_id, user_id, action, valeur, date_action) VALUES
 (1, 2, 'modification', '{"prix": 45000}', '2025-03-05 10:00:00'),
 (1, 2, 'modification', '{"prix": 40000}', '2025-03-05 10:05:00'),
 (1, 2, 'ajout_stock', '{"stock_ajoute": 10, "nouveau_stock": 60}', '2025-03-06 11:00:00');
+
+-- 14. Journal d'audit (Audit Logs)
+INSERT INTO audit_logs (user_id, action, cible, detail, ip, date_action) VALUES 
+(1, 'LOGIN_FAILED', 'admin@biblio.com', 'Mot de passe incorrect', '192.168.1.10', '2025-03-15 08:30:00'),
+(2, 'ROLE_CHANGED', 'user#4', 'client -> gestionnaire', '192.168.1.15', '2025-03-15 09:15:00'),
+(1, 'HARD_DELETE_ORDER', 'order#99', 'Commande annulée définitivement', '192.168.1.10', '2025-03-15 10:00:00'),
+(NULL, 'LOGIN_FAILED', 'inconnu@test.com', 'Tentative sur un compte inexistant', '45.12.33.1', '2025-03-15 11:45:00'),
+(3, 'DELETE_BOOK', 'book#5', 'Livre retiré du catalogue (suppression logique)', '192.168.1.20', '2025-03-16 14:20:00');

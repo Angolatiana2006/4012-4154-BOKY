@@ -1,0 +1,256 @@
+{% extends "layout.twig" %}
+{% block title %}Journal des actions - Admin{% endblock %}
+{% block content %}
+
+<style>
+.journal-container {
+    max-width: 1350px;
+    margin: auto;
+    padding: 25px;
+    color: #333;
+}
+
+.fil-ariane {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #888;
+}
+
+.fil-ariane a {
+    color: #D98C15;
+    text-decoration: none;
+}
+
+.fil-ariane a:hover {
+    text-decoration: underline;
+}
+
+.journal-header {
+    margin-bottom: 25px;
+}
+
+.journal-header h1 {
+    font-size: 25px;
+    margin: 0 0 5px 0;
+}
+
+.journal-header p {
+    color: #888;
+    margin: 0;
+}
+
+/* --- FILTRES --- */
+.filtres {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+.filtres input,
+.filtres select {
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    outline: none;
+}
+
+.filtres input[type="text"] {
+    min-width: 220px;
+}
+
+.filtres button {
+    background: #F5A623;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.filtres button:hover {
+    background: #D98C15;
+}
+
+.bouton-reinitialiser {
+    display: inline-flex;
+    align-items: center;
+    padding: 11px 18px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    color: #555;
+    text-decoration: none;
+    font-size: 13px;
+    background: white;
+}
+
+.bouton-reinitialiser:hover {
+    background: #f9f9f9;
+}
+
+/* --- TABLEAU --- */
+.table-box {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.05);
+    border: 1px solid #f1f1f1;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+th {
+    background: #fafafa;
+    color: #777;
+    text-align: left;
+    padding: 14px;
+    font-size: 12px;
+    text-transform: uppercase;
+    border-bottom: 2px solid #eee;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+    vertical-align: top;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+/* --- BADGES D'ACTION --- */
+.badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.badge-danger { background: #FEE2E2; color: #991B1B; } /* Suppressions, Login raté */
+.badge-warning { background: #FFF4E5; color: #B7791F; } /* Modifs */
+.badge-success { background: #DCFCE7; color: #166534; }
+
+.vide {
+    text-align: center;
+    color: #888;
+    padding: 30px;
+}
+
+.vide strong {
+    display: block;
+    color: #555;
+    margin-bottom: 7px;
+}
+
+@media (max-width: 600px) {
+    .journal-container { padding: 12px; }
+    .filtres { flex-direction: column; }
+    .filtres input, .filtres select, .filtres button, .bouton-reinitialiser { width: 100%; box-sizing: border-box; }
+    .table-box { padding: 12px; }
+}
+</style>
+
+<div class="journal-container">
+
+    <nav class="fil-ariane" aria-label="Fil d'Ariane">
+        <a href="/admin/dashboard">Tableau de bord</a>
+        <span aria-hidden="true">›</span>
+        <span>Journal des actions</span>
+    </nav>
+
+    <div class="journal-header">
+        <h1>Journal des actions</h1>
+        <p>Traçabilité des actions sensibles effectuées sur la plateforme.</p>
+    </div>
+
+    <form action="/admin/journal" method="GET" class="filtres">
+        <input type="text" name="utilisateur"
+               placeholder="Filtrer par utilisateur..."
+               value="{{ utilisateur }}">
+
+        <select name="action">
+            <option value="">Toutes les actions</option>
+            <option value="LOGIN_FAILED" {{ action == 'LOGIN_FAILED' ? 'selected' : '' }}>
+                Échec de connexion
+            </option>
+
+            <option value="ROLE_CHANGED" {{ action == 'ROLE_CHANGED' ? 'selected' : '' }}>
+                Changement de rôle
+            </option>
+
+            <option value="DELETE_ORDER" {{ action == 'DELETE_ORDER' ? 'selected' : '' }}>
+                Suppression de commande
+            </option>
+
+            <option value="DELETE_BOOK" {{ action == 'DELETE_BOOK' ? 'selected' : '' }}>
+                Suppression de livre
+            </option>
+        </select>
+
+        <input type="date" name="debut" value="{{ debut }}">
+        <input type="date" name="fin"   value="{{ fin }}">
+
+        <button type="submit">Filtrer</button>
+        <a href="/admin/journal" class="bouton-reinitialiser">Réinitialiser</a>
+    </form>
+
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Utilisateur</th>
+                    <th>Action</th>
+                    <th>Cible</th>
+                    <th>Détail</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td>{{ log.date_action }}</td>
+                        <td><strong>{{ log.utilisateur }}</strong></td>
+                        <td>
+                     
+                            {% if log.action starts with 'DELETE' or log.action == 'LOGIN_FAILED' %}
+                                <span class="badge badge-danger">{{ log.action }}</span>
+                            {% elseif log.action == 'ROLE_CHANGED' %}
+                                <span class="badge badge-warning">{{ log.action }}</span>
+                            {% else %}
+                                <span class="badge badge-success">{{ log.action }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.cible }}</td>
+                        <td>{{ log.detail }}</td>
+                        <td>{{ log.ip }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="vide">
+                            <strong>Aucune entrée dans le journal.</strong>
+                            Les actions sensibles apparaîtront ici.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

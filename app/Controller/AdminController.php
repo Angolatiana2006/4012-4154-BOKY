@@ -164,4 +164,28 @@ class AdminController
         ]);
     }
 
+        public function journal()
+    {
+        $userId = $_GET['utilisateur'] ?? null;
+        $action = $_GET['action'] ?? null;
+        $debut  = $_GET['debut'] ?? null;
+        $fin    = $_GET['fin'] ?? null;
+
+        $logs = $this->adminService->getJournal(
+            $userId,
+            $action,
+            $debut,
+            $fin
+        );
+
+       
+        $this->app->render('admin/journal.twig', [
+            'logs'        => $logs,        
+            'utilisateur' => $userId,      
+            'action'  => $action,      
+            'debut'       => $debut,
+            'fin'         => $fin
+        ]);
+    }
+
 }

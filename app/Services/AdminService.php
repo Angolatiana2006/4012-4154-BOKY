@@ -20,4 +20,13 @@ class AdminService
             $statut
         );
     }
+
+    public function getJournal($userId = '', $action = '', $debut ='', $fin = ''){
+        return$this->adminModel->getJournal(
+            $userId,
+            $action,
+            $debut,
+            $fin
+        );
+    }
 }
