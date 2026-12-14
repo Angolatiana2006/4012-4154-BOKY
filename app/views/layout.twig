@@ -200,5 +200,77 @@
     <main style="flex: 1; width: 100%; padding: 40px; {% if show_header is defined and show_header == false %}display: flex; flex-direction: column; justify-content: center; align-items: center;{% endif %}">
         {% block content %}{% endblock %}
     </main>
+    <script>
+    // --- GESTION DE LA PERTE DE CONNEXION ---
+    
+    // 1. Détection de l'état en ligne / hors ligne
+    window.addEventListener('online', function() {
+        document.body.classList.remove('offline');
+        const banner = document.getElementById('offline-banner');
+        if (banner) banner.style.display = 'none';
+    });
+
+    window.addEventListener('offline', function() {
+        document.body.classList.add('offline');
+        let banner = document.getElementById('offline-banner');
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'offline-banner';
+            banner.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; background: #991B1B; color: white; text-align: center; padding: 10px; z-index: 9999; font-weight: bold;';
+            banner.textContent = '⚠️ Vous êtes hors ligne. Veuillez vérifier votre connexion.';
+            document.body.prepend(banner);
+        }
+        banner.style.display = 'block';
+    });
+
+    // 2. Interception des formulaires pour gérer l'échec
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            // Si on est hors ligne, on bloque et on affiche un message
+            if (!navigator.onLine) {
+                e.preventDefault();
+                alert('Vous êtes hors ligne. Impossible de soumettre le formulaire.');
+                return;
+            }
+
+            // On sauvegarde les données du formulaire dans le localStorage
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => { data[key] = value; });
+            
+            // On stocke temporairement les données pour les restaurer en cas d'échec
+            localStorage.setItem('last_form_data', JSON.stringify({
+                formId: form.id,
+                data: data
+            }));
+
+            // On affiche un loader (spinner) sur le bouton
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner" style="width: 16px; height: 16px; border-width: 2px; display: inline-block; vertical-align: middle;"></span> Envoi en cours...';
+            }
+        });
+    });
+
+    // 3. Restauration des données en cas de retour en arrière (si la page n'a pas pu être chargée)
+    document.addEventListener('DOMContentLoaded', function() {
+        const saved = localStorage.getItem('last_form_data');
+        if (saved) {
+            const { formId, data } = JSON.parse(saved);
+            const form = document.getElementById(formId);
+            if (form) {
+                Object.keys(data).forEach(key => {
+                    const input = form.querySelector(`[name="${key}"]`);
+                    if (input && input.type !== 'password') {
+                        input.value = data[key];
+                    }
+                });
+            }
+            // On efface les données sauvegardées une fois restaurées
+            localStorage.removeItem('last_form_data');
+        }
+    });
+</script>
 </body>
 </html>
