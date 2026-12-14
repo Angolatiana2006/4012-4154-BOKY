@@ -81,7 +81,8 @@ class BibliothecaireService
     {
         return [
             'commande' => $this->orderModel->getOrderById($order_id),
-            'items' => $this->orderModel->getOrderItems($order_id)
+            'items' => $this->orderModel->getOrderItems($order_id),
+            'historique' => $this->orderModel->getOrderHistory($order_id) // <-- Ajout
         ];
     }
 

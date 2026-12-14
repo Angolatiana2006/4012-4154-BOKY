@@ -218,4 +218,15 @@ $params[] = "%{$filters['search']}%";
             [$order_id, $status_id, $user_id]
         );
     }
+        public function getOrderHistory(int $order_id): array
+    {
+        return $this->db->fetchAll("
+            SELECT oh.*, os.libelle AS statut, u.nom AS utilisateur
+            FROM order_history oh
+            JOIN order_statuses os ON oh.status_id = os.id
+            LEFT JOIN users u ON oh.changed_by_user_id = u.id
+            WHERE oh.order_id = ?
+            ORDER BY oh.date_modification ASC
+        ", [$order_id]);
+    }
 }

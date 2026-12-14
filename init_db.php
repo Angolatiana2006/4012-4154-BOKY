@@ -46,5 +46,8 @@ foreach ($users as $email => $password) {
     $stmt->execute([$hash, $email]);
 }
 
+// 8. Valider automatiquement les emails de test
+$pdo->exec("UPDATE users SET email_verified_at = CURRENT_TIMESTAMP");
+echo "✅ Emails de test marqués comme vérifiés.\n";
 echo "✅ Mots de passe mis à jour pour les utilisateurs de test.\n";
 echo "🎉 Base de données prête !\n";

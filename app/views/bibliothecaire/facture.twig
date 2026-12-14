@@ -41,13 +41,39 @@
         </tbody>
     </table>
 
-    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--text-main); padding-top: 15px;">
+       <!-- Total -->
+    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--text-main); padding-top: 15px; margin-bottom: 30px;">
         <span style="font-size: 18px; font-weight: 700;">Total</span>
         <span style="font-size: 24px; font-weight: 700; color: var(--accent);">{{ commande.total|number_format(0, ',', ' ') }} Ar</span>
     </div>
 
+    <!-- SECTION HISTORIQUE -->
+    <div style="margin-top: 20px;">
+        <h4 style="margin-bottom: 15px; font-size: 14px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 10px;">Historique de la commande</h4>
+        <div style="position: relative; padding-left: 20px;">
+            <!-- Ligne verticale de la timeline -->
+            <div style="position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; background: #E5E7EB;"></div>
+            
+            {% for event in historique %}
+                <div style="position: relative; margin-bottom: 15px;">
+                    <!-- Point de la timeline -->
+                    <div style="position: absolute; left: -19px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid #fff;"></div>
+                    
+                    <p style="margin: 0; font-size: 14px; font-weight: 600;">{{ event.statut }}</p>
+                    <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted);">
+                        {{ event.date_modification|date("d/m/Y H:i") }} 
+                        {% if event.utilisateur %} • par {{ event.utilisateur }}{% endif %}
+                    </p>
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted); font-size: 14px;">Aucun historique disponible.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Bouton Retour -->
     <div style="margin-top: 30px; text-align: center;">
-        <a href="/bibliothecaire" class="btn-primary" style="text-decoration: none; display: inline-block; width: auto; padding: 10px 20px;">Retour au tableau de bord</a>
+        <a href="/bibliothecaire" class="btn-primary" style="text-decoration: none; padding: 10px 20px;">Retour au tableau de bord</a>
     </div>
 </div>
 {% endblock %}
