@@ -162,6 +162,57 @@
     font-size: 11px;
 }
 
+/* --- CSS DES ALERTES HARMONISÉ --- */
+.alerts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.alert-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    border: 1px solid #f1f1f1;
+}
+
+.alert-info h3 {
+    font-size: 14px;
+    color: #333; /* Même couleur que les titres de carte */
+    margin: 0 0 5px 0;
+    text-transform: uppercase;
+}
+
+.alert-info p {
+    font-size: 14px;
+    color: #555;
+    margin: 0;
+}
+
+.alert-btn {
+    background: #F5A623; /* Même orange que le bouton Appliquer */
+    color: white;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+.alert-btn:hover {
+    background: #D98C15; /* Même orange foncé au survol */
+}
+/* ---------------------------------- */
+
 .chart-box,
 .table-box,
 .alert-box {
@@ -377,62 +428,25 @@
 
         <div>
             <h1>Tableau de bord</h1>
-            <p>Vue générale de la gestion du bibliothèque.</p>
-            <a href="/admin/journal">Consultez votre journal</a>
-
+            <p>Vue générale de la gestion de la bibliothèque.</p>
+            <a href="/admin/journal" style="color: #D98C15; text-decoration: none; font-size: 14px;">Consultez votre journal</a>
         </div>
   
-        <form action="/admin/dashboard"
-              method="GET"
-              class="period-form"
-              id="periodForm">
-
+        <form action="/admin/dashboard" method="GET" class="period-form" id="periodForm">
             <select name="periode" id="periodeSelect">
-
-                <option value="jour"
-                    {{ periode == 'jour' ? 'selected' : '' }}>
-                    Aujourd'hui
-                </option>
-
-                <option value="mois"
-                    {{ periode == 'mois' ? 'selected' : '' }}>
-                    Ce mois
-                </option>
-
-                <option value="annee"
-                    {{ periode == 'annee' ? 'selected' : '' }}>
-                    Cette année
-                </option>
-
-                <option value="tout"
-                    {{ periode == 'tout' ? 'selected' : '' }}>
-                    Toute la période
-                </option>
-
-                <option value="personnalisee"
-                    {{ periode == 'personnalisee' ? 'selected' : '' }}>
-                    Personnalisée
-                </option>
-
+                <option value="jour" {{ periode == 'jour' ? 'selected' : '' }}>Aujourd'hui</option>
+                <option value="mois" {{ periode == 'mois' ? 'selected' : '' }}>Ce mois</option>
+                <option value="annee" {{ periode == 'annee' ? 'selected' : '' }}>Cette année</option>
+                <option value="tout" {{ periode == 'tout' ? 'selected' : '' }}>Toute la période</option>
+                <option value="personnalisee" {{ periode == 'personnalisee' ? 'selected' : '' }}>Personnalisée</option>
             </select>
 
-            <div class="custom-dates {{ periode == 'personnalisee' ? 'show' : '' }}"
-                 id="customDates">
-
-                <input type="date"
-                       name="debut"
-                       value="{{ debut|default('') }}"
-                       aria-label="Date de début">
-
-                <input type="date"
-                       name="fin"
-                       value="{{ fin|default('') }}"
-                       aria-label="Date de fin">
-
+            <div class="custom-dates {{ periode == 'personnalisee' ? 'show' : '' }}" id="customDates">
+                <input type="date" name="debut" value="{{ debut|default('') }}" aria-label="Date de début">
+                <input type="date" name="fin" value="{{ fin|default('') }}" aria-label="Date de fin">
             </div>
 
             <button type="submit">Appliquer</button>
-
         </form>
 
     </div>
@@ -473,35 +487,51 @@
 
     </div>
 
-    <div class="chart-box">
+    {# --- BLOC ALERTES --- #}
+    {% if ruptures is not empty or commandes_retard is not empty %}
+        <div class="alerts-container">
+            
+            {% if ruptures is not empty %}
+                <div class="alert-card">
+                    <div class="alert-info">
+                        <h3>Stock bas</h3>
+                        <p>{{ ruptures|length }} livre(s) ont un stock critique (moins de 5 exemplaires).</p>
+                    </div>
+                    <a href="/gestionnaire?stock=bas" class="alert-btn">Voir les livres</a>
+                </div>
+            {% endif %}
 
+            {% if commandes_retard is not empty %}
+                <div class="alert-card">
+                    <div class="alert-info">
+                        <h3>Commandes en retard</h3>
+                        <p>{{ commandes_retard|length }} commande(s) sont en attente depuis plus de 48h.</p>
+                    </div>
+                    <a href="/admin/commandes?statut=En+attente" class="alert-btn">Voir les commandes</a>
+                </div>
+            {% endif %}
+
+        </div>
+    {% endif %}
+
+    <div class="chart-box">
         <div class="section-heading">
             <h3>Évolution du chiffre d'affaires</h3>
             <small>En Ariary (Ar)</small>
         </div>
-
         <div class="chart-container">
             <canvas id="chartCA"></canvas>
         </div>
-
     </div>
 
     <div class="bottom-grid">
-
         <div class="table-box">
-
             <div class="section-heading">
                 <h3>Dernières commandes</h3>
-
-                <a href="/admin/commandes">
-                    Voir toutes les commandes
-                </a>
+                <a href="/admin/commandes">Voir toutes les commandes</a>
             </div>
-
             <div class="table-responsive">
-
                 <table class="dashboard-table">
-
                     <thead>
                         <tr>
                             <th>Client</th>
@@ -510,59 +540,38 @@
                             <th>Statut</th>
                         </tr>
                     </thead>
-
                     <tbody>
-
                         {% for commande in dernieres_commandes %}
-
                             <tr>
                                 <td>{{ commande.client|default('Client inconnu') }}</td>
-
                                 <td>{{ commande.date_creation }}</td>
-
                                 <td>
-                                    <strong>
-                                        {{ commande.total|number_format(0, ',', ' ') }} Ar
-                                    </strong>
+                                    <strong>{{ commande.total|number_format(0, ',', ' ') }} Ar</strong>
                                 </td>
-
                                 <td>
-                                    <span class="status-badge">
-                                        {{ commande.statut|default('Non défini') }}
-                                    </span>
+                                    <span class="status-badge">{{ commande.statut|default('Non défini') }}</span>
                                 </td>
                             </tr>
-
                         {% else %}
-
                             <tr>
                                 <td colspan="4" class="empty-message">
                                     <strong>Aucune commande trouvée.</strong>
                                     Les dernières commandes apparaîtront ici.
                                 </td>
                             </tr>
-
                         {% endfor %}
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </div>
 
         <div class="alert-box">
-
             <div class="section-heading">
                 <h3>Alertes de stock</h3>
                 <small>{{ ruptures|length }} livres concernés</small>
             </div>
-
             <div class="table-responsive">
-
                 <table class="dashboard-table">
-
                     <thead>
                         <tr>
                             <th>Livre</th>
@@ -570,50 +579,31 @@
                             <th>État</th>
                         </tr>
                     </thead>
-
                     <tbody>
-
                         {% for livre in ruptures %}
-
                             <tr>
                                 <td>{{ livre.titre }}</td>
-
-                                <td>
-                                    <strong>{{ livre.stock_actuel }}</strong>
-                                </td>
-
+                                <td><strong>{{ livre.stock_actuel }}</strong></td>
                                 <td>
                                     {% if livre.stock_actuel == 0 %}
-                                        <span class="stock-badge">
-                                            Épuisé
-                                        </span>
+                                        <span class="stock-badge">Épuisé</span>
                                     {% else %}
-                                        <span class="stock-badge">
-                                            Stock faible
-                                        </span>
+                                        <span class="stock-badge">Stock faible</span>
                                     {% endif %}
                                 </td>
                             </tr>
-
                         {% else %}
-
                             <tr>
                                 <td colspan="3" class="empty-message">
                                     <strong>✓ Aucun livre en stock faible.</strong>
                                     Tous les livres ont un stock suffisant.
                                 </td>
                             </tr>
-
                         {% endfor %}
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </div>
-
     </div>
 
 </div>

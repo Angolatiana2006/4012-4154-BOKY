@@ -108,6 +108,7 @@ class AdminController
         $total_stock = $this->adminModel->getTotalLivresEnStock();
 
         $ruptures = $this->adminModel->getLivresEnRupture();
+        $commandes_retard = $this->adminModel->getCommandesEnRetard();
 
 
         $evolution = $this->adminModel->getEvolutionCA(
@@ -129,7 +130,7 @@ class AdminController
             'commandes_attente' => $commandes_attente,
             'total_stock' => $total_stock,
             'ruptures' => $ruptures,
-
+            'commandes_retard' => $commandes_retard,
             'evolution' => json_encode(
                 $evolution,
                 JSON_UNESCAPED_UNICODE

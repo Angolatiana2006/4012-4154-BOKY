@@ -264,11 +264,36 @@ class AdminModel
         return $this->db->fetchAll($sql, $params);
     }
 
+
     public function enregistrerLog($userId, $action, $cible = null, $detail = null)
     {
         $sql = "INSERT INTO audit_logs (user_id, action, cible, detail, ip, date_action) VALUES (?, ?, ?, ?, ?, datetime('now', 'localtime'))";
 
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
         return $this->db->runQuery($sql, [$userId, $action, $cible, $detail, $ip]);
+    }
+
+
+    public function getCommandesEnRetard()
+    {
+        $sql = "
+            SELECT o.id, o.total, o.date_creation, c.nom AS client
+            FROM orders o
+            LEFT JOIN clients c ON c.id = o.client_id
+            JOIN (
+                SELECT oh.order_id, oh.status_id
+                FROM order_history oh
+                WHERE oh.id = (
+                    SELECT h.id FROM order_history h 
+                    WHERE h.order_id = oh.order_id 
+                    ORDER BY h.date_modification DESC, h.id DESC LIMIT 1
+                )
+            ) dernier ON dernier.order_id = o.id
+            JOIN order_statuses s ON s.id = dernier.status_id
+            WHERE LOWER(s.libelle) LIKE '%attente%'
+            AND o.date_creation <= datetime('now', '-2 days')
+            ORDER BY o.date_creation ASC
+        ";
+        return $this->db->fetchAll($sql);
     }
 }
