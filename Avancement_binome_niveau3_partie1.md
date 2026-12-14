@@ -110,16 +110,20 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [termine] | 14-12-2026 | 4012 |
+| Enregistrement automatique à chaque changement de statut | [termine] | 14-12-2026 | 4012 |
+| Affichage chronologique dans le détail d'une commande | [termine] | 14-12-2026 | 4012 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [termine] | 14-12-2026 | 4012 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| Panier (vide ou en cours) | En attente | Visiteur (quand il clique sur "Valider la commande") |
+| En attente | Payée ou Annulée | Bibliothécaire (pour valider le paiement) ou Client (pour annuler, si < 24h) |
+| Payée | Expédiée ou Annulée | Bibliothécaire (pour expédier) ou Client (pour annuler, si < 24h) |
+| Expédiée | Retirée en magasin | Bibliothécaire (quand le client vient chercher le livre) |
+
 
 ---
 

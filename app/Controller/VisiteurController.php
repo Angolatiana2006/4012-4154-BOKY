@@ -290,10 +290,12 @@ class VisiteurController
             }
 
             $details = $this->commandeModel->getDetailsCommande($id);
+            $historique = $this->commandeModel->getHistoriqueStatuts($id);
 
             $this->app->render('visiteur/detailCommande.twig', [
                 'commande' => $commande,
-                'details' => $details
+                'details' => $details,
+                'historique' => $historique
             ]);
 
         } catch (\Throwable $e) {

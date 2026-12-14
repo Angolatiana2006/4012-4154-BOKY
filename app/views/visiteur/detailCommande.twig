@@ -277,6 +277,32 @@
         </div>
 
     </div>
+       
+    <div class="detail-card">
+        <h3>Suivi de la commande</h3>
+        
+        <div class="timeline">
+            {% for etape in historique %}
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">
+                            {{ etape.date_modification|date("d/m/Y à H:i") }}
+                        </div>
+                        <div class="timeline-status">
+                            {{ etape.statut }}
+                        </div>
+                        <div class="timeline-author">
+                            Par : {{ etape.auteur_changement }}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <p style="color: #777;">Aucun historique disponible pour cette commande.</p>
+            {% endfor %}
+        </div>
+    </div>
+
 
     <div style="margin-top:20px;">
 

@@ -12,18 +12,28 @@ class CommandeModel
         $this->db = $db;
     }
 
-    // Récupérer ou créer une commande en cours
+
     public function getCommandeEnCours($client_id)
     {
+       
         $order = $this->db->fetchRow(
-            "SELECT id
-             FROM orders
-             WHERE client_id = ?
-             AND (
-                 total = 0
-                 OR id IN (SELECT order_id FROM order_items)
-             )
-             ORDER BY id DESC
+            "SELECT o.id
+             FROM orders o
+             LEFT JOIN (
+                 SELECT oh.order_id, oh.status_id
+                 FROM order_history oh
+                 WHERE oh.id = (
+                     SELECT h.id 
+                     FROM order_history h 
+                     WHERE h.order_id = oh.order_id 
+                     ORDER BY h.date_modification DESC, h.id DESC 
+                     LIMIT 1
+                 )
+             ) dernier ON dernier.order_id = o.id
+             WHERE o.client_id = ?
+             AND (dernier.status_id IS NULL OR dernier.status_id = 1) /* 1 = En attente */
+             AND o.total >= 0
+             ORDER BY o.id DESC
              LIMIT 1",
             [$client_id]
         );
@@ -31,6 +41,7 @@ class CommandeModel
         if ($order) {
             return $order['id'];
         }
+
 
         $this->db->runQuery(
             "INSERT INTO orders (client_id, total, mode_achat)
@@ -226,7 +237,7 @@ class CommandeModel
         return $this->db->fetchAll($sql, [$order_id]);
     }
 
-    // Ajouter un nouveau statut dans l'historique
+   
     public function changerStatut($order_id, $status_id)
     {
         $this->db->runQuery(
@@ -234,5 +245,23 @@ class CommandeModel
              VALUES (?, ?)",
             [$order_id, $status_id]
         );
+    }
+
+     public function getHistoriqueStatuts($order_id)
+    {
+        $sql = "
+            SELECT 
+                oh.id,
+                oh.date_modification,
+                os.libelle AS statut,
+                COALESCE(u.nom, 'Client / Système') AS auteur_changement
+            FROM order_history oh
+            JOIN order_statuses os ON os.id = oh.status_id
+            LEFT JOIN users u ON u.id = oh.changed_by_user_id
+            WHERE oh.order_id = ?
+            ORDER BY oh.date_modification ASC, oh.id ASC
+        ";
+
+        return $this->db->fetchAll($sql, [$order_id]);
     }
 }
