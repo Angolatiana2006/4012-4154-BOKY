@@ -21,6 +21,10 @@ Flight::route('GET /register', [RegisterController::class, 'showRegister']);
 Flight::route('POST /register', [RegisterController::class, 'register']);
 Flight::route('GET /logout', [AuthController::class, 'logout']);
 Flight::route('GET /visiteur', [VisiteurController::class, 'index']);
+Flight::route('GET /forgot-password', [AuthController::class, 'showForgotPassword']);
+Flight::route('POST /forgot-password', [AuthController::class, 'sendResetLink']);
+Flight::route('GET /reset-password', [AuthController::class, 'showResetForm']);
+Flight::route('POST /reset-password', [AuthController::class, 'resetPassword']);
 
 // --- ROUTES ADMIN (role_id = 1) ---
 Flight::route('GET /admin', function() {
