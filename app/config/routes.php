@@ -25,6 +25,8 @@ Flight::route('GET /forgot-password', [AuthController::class, 'showForgotPasswor
 Flight::route('POST /forgot-password', [AuthController::class, 'sendResetLink']);
 Flight::route('GET /reset-password', [AuthController::class, 'showResetForm']);
 Flight::route('POST /reset-password', [AuthController::class, 'resetPassword']);
+Flight::route('GET /verify-email', [AuthController::class, 'verifyEmail']);
+Flight::route('POST /resend-verification', [AuthController::class, 'resendVerification']);
 
 // --- ROUTES ADMIN (role_id = 1) ---
 Flight::route('GET /admin', function() {

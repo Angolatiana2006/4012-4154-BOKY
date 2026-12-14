@@ -1,0 +1,11 @@
+{% extends "layout.twig" %}
+{% block title %}Email vérifié{% endblock %}
+{% block content %}
+<div class="auth-container" style="text-align: center;">
+    <div class="logo">Boky<span>.</span></div>
+    <div style="font-size: 50px; color: #065F46; margin-bottom: 20px;">✓</div>
+    <h2 style="color: #065F46; margin-bottom: 10px;">Email vérifié !</h2>
+    <p style="color: var(--text-muted); margin-bottom: 30px;">Votre adresse e-mail a été confirmée avec succès.</p>
+    <a href="/login" class="btn-primary" style="text-decoration: none; display: block;">Se connecter</a>
+</div>
+{% endblock %}

@@ -19,13 +19,19 @@ class Auth
 
     /**
      * Tente de connecter un utilisateur.
+     * Bloque si l'email n'est pas vérifié.
      */
-        public function login(string $email, string $password): bool
+    public function login(string $email, string $password): bool
     {
-        // 1. On cherche d'abord dans la table users (Personnel)
+        // 1. Personnel (users)
         $user = $this->db->fetchRow("SELECT * FROM users WHERE email = ?", [$email]);
         
         if ($user && password_verify($password, $user->password)) {
+            // Vérification de l'email
+            if ($user->email_verified_at === null) {
+                return false; // Bloqué
+            }
+            
             $this->session->set('user', [
                 'id' => $user->id,
                 'nom' => $user->nom,
@@ -36,31 +42,34 @@ class Auth
             return true;
         }
 
-        // 2. Si on ne trouve pas, on cherche dans la table clients
+        // 2. Clients
         $client = $this->db->fetchRow("SELECT * FROM clients WHERE email = ?", [$email]);
         
-        if ($client && password_verify($password, $client->password)) {
+        if ($client && $client->password && password_verify($password, $client->password)) {
+            // Vérification de l'email
+            if ($client->email_verified_at === null) {
+                return false; // Bloqué
+            }
+            
             $this->session->set('user', [
                 'id' => $client->id,
                 'nom' => $client->nom,
                 'email' => $client->email,
-                'role_id' => 4, // Le rôle 4 (visiteur/client)
+                'role_id' => 4,
                 'type' => 'client'
             ]);
             return true;
         }
 
-        return false; // Aucun compte trouvé
+        return false;
     }
 
-        /**
+    /**
      * Déconnecte l'utilisateur.
      */
     public function logout(): void
     {
-        // Détruire complètement la session
         $this->session->clear();
-        // ou si clear() n'existe pas, utilise : $this->session->destroy();
     }
 
     /**
@@ -68,7 +77,6 @@ class Auth
      */
     public function isLoggedIn(): bool
     {
-        // On vérifie simplement si la clé 'user' existe et n'est pas nulle
         return $this->session->get('user') !== null;
     }
 
@@ -89,5 +97,45 @@ class Auth
         return $user !== null && $user['role_id'] === $roleId;
     }
 
+    /**
+     * Envoyer le lien de vérification (simulé dans un fichier log)
+     */
+    public function sendVerificationEmail(string $email, string $type = 'client'): void
+    {
+        $table = ($type === 'personnel') ? 'users' : 'clients';
+        $token = bin2hex(random_bytes(32));
+        
+        // Stocker le token en base
+        $this->db->runQuery("UPDATE $table SET verification_token = ? WHERE email = ?", [$token, $email]);
 
+        // Log du lien
+        $verifyLink = "http://localhost:8080/verify-email?token=" . $token;
+        $logMessage = date('Y-m-d H:i:s') . " - Vérification pour $email : $verifyLink\n";
+        file_put_contents(__DIR__ . '/../../app/log/email_verification.log', $logMessage, FILE_APPEND);
+    }
+
+    /**
+     * Vérifier l'email via le token
+     */
+    public function verifyEmail(string $token): bool
+    {
+        // Chercher dans users
+        $user = $this->db->fetchRow("SELECT id FROM users WHERE verification_token = ?", [$token]);
+        $table = 'users';
+        
+        // Si pas trouvé, chercher dans clients
+        if (!$user) {
+            $user = $this->db->fetchRow("SELECT id FROM clients WHERE verification_token = ?", [$token]);
+            $table = 'clients';
+        }
+
+        if (!$user) return false;
+
+        // Marquer comme vérifié
+        $this->db->runQuery(
+            "UPDATE $table SET email_verified_at = datetime('now'), verification_token = NULL WHERE id = ?",
+            [$user->id]
+        );
+        return true;
+    }
 }

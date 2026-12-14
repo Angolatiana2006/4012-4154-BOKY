@@ -36,6 +36,8 @@ CREATE TABLE users (
     password TEXT NOT NULL,
     telephone TEXT,
     date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    email_verified_at DATETIME DEFAULT NULL,       -- AJOUT
+    verification_token TEXT DEFAULT NULL,          -- AJOUT
     FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE RESTRICT
 );
 
@@ -44,11 +46,13 @@ DROP TABLE IF EXISTS clients;
 CREATE TABLE clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
-    email TEXT UNIQUE,                      -- Optionnel : NULL pour les ventes sur place
-    password TEXT,                          -- Optionnel : NULL pour les ventes sur place
-    telephone TEXT,                         -- Optionnel
-    adresse TEXT,                           -- Optionnel
-    date_inscription DATETIME DEFAULT CURRENT_TIMESTAMP
+    email TEXT UNIQUE,
+    password TEXT,
+    telephone TEXT,
+    adresse TEXT,
+    date_inscription DATETIME DEFAULT CURRENT_TIMESTAMP,
+    email_verified_at DATETIME DEFAULT NULL,       -- AJOUT
+    verification_token TEXT DEFAULT NULL           -- AJOUT
 );
 
 -- 7. Table des livres
@@ -58,7 +62,7 @@ CREATE TABLE books (
     auteur_id INTEGER NOT NULL,
     titre TEXT NOT NULL,
     description TEXT,
-    prix INTEGER NOT NULL CHECK (prix >= 0), -- Prix en Ariary (entier)
+    prix INTEGER NOT NULL CHECK (prix >= 0),
     stock_actuel INTEGER NOT NULL DEFAULT 0 CHECK (stock_actuel >= 0),
     image_couverture TEXT,
     date_ajout DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -95,7 +99,7 @@ CREATE TABLE order_items (
     order_id INTEGER NOT NULL,
     book_id INTEGER NOT NULL,
     quantite INTEGER NOT NULL CHECK (quantite > 0),
-    prix_unitaire_achat INTEGER NOT NULL CHECK (prix_unitaire_achat >= 0), -- Prix en Ariary
+    prix_unitaire_achat INTEGER NOT NULL CHECK (prix_unitaire_achat >= 0),
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
     FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE RESTRICT
 );
@@ -155,7 +159,7 @@ CREATE TABLE audit_logs (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
--- 14. Table des jetons de réinitialisation de mot de passe
+-- 15. Table des jetons de réinitialisation de mot de passe
 CREATE TABLE password_resets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL,

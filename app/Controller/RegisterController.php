@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Flight;
 use flight\database\SimplePdo;
 use flight\Engine;
 
@@ -91,7 +92,11 @@ class RegisterController
             [$nom, $email, $hashedPassword, $telephone, $adresse]
         );
 
-        // Rediriger vers la page de connexion
+        // Envoyer le lien de vérification (simulé)
+        $auth = Flight::make(\App\Services\Auth::class);
+        $auth->sendVerificationEmail($email, 'client');
+
+        // Rediriger avec un message
         $this->app->redirect('/login?registered=1');
     }
 }

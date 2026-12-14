@@ -211,4 +211,46 @@ class AuthController
 
         $this->app->redirect('/login?reset=1');
     }
+
+        // Affiche la page de succès de vérification
+    public function verifyEmail()
+    {
+        $token = $_GET['token'] ?? '';
+        $success = $this->auth->verifyEmail($token);
+
+        if ($success) {
+            $this->app->render('auth/verify_success.twig', ['show_header' => false]);
+        } else {
+            $this->app->render('auth/verify_error.twig', ['show_header' => false]);
+        }
+    }
+
+    // Renvoyer le lien
+    public function resendVerification()
+    {
+        $email = trim($this->app->request()->data->email ?? '');
+        
+        if (empty($email)) {
+            $this->app->redirect('/login');
+            return;
+        }
+
+        // Vérifier si l'utilisateur existe et n'est pas déjà vérifié
+        $user = $this->db->fetchRow("SELECT email_verified_at FROM users WHERE email = ?", [$email]);
+        $type = 'personnel';
+        if (!$user) {
+            $user = $this->db->fetchRow("SELECT email_verified_at FROM clients WHERE email = ?", [$email]);
+            $type = 'client';
+        }
+
+        if ($user && empty($user->email_verified_at)) {
+            $this->auth->sendVerificationEmail($email, $type);
+        }
+
+        // Même message (sécurité)
+        $this->app->render('auth/login.twig', [
+            'error' => 'Si votre compte n\'est pas vérifié, un nouveau lien vous a été envoyé.',
+            'show_header' => false
+        ]);
+    }
 }

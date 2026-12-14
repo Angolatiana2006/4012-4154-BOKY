@@ -1,0 +1,11 @@
+{% extends "layout.twig" %}
+{% block title %}Erreur de vérification{% endblock %}
+{% block content %}
+<div class="auth-container" style="text-align: center;">
+    <div class="logo">Boky<span>.</span></div>
+    <div style="font-size: 50px; color: #991B1B; margin-bottom: 20px;">✗</div>
+    <h2 style="color: #991B1B; margin-bottom: 10px;">Lien invalide</h2>
+    <p style="color: var(--text-muted); margin-bottom: 30px;">Ce lien de vérification est invalide ou a déjà été utilisé.</p>
+    <a href="/login" class="btn-primary" style="text-decoration: none; display: block;">Retour à la connexion</a>
+</div>
+{% endblock %}
