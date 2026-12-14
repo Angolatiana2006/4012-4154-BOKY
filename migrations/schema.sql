@@ -168,3 +168,11 @@ CREATE TABLE password_resets (
     used INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+-- 16. Table des préférences utilisateur
+CREATE TABLE user_preferences (
+    user_id INTEGER PRIMARY KEY,
+    language TEXT NOT NULL DEFAULT 'fr',
+    notifications_enabled INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

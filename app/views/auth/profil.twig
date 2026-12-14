@@ -55,12 +55,77 @@
         <button type="submit" class="btn-primary">Mettre à jour mon profil</button>
     </form>
 
-    <div style="display: flex; justify-content: center; margin-top: 20px;">
+    <!-- Liens en bas -->
+    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+        <a href="/profil/preferences" style="color: #0369A1; font-weight: 600; text-decoration: none;"> Mes préférences</a>
         <a href="/logout" style="color: #991B1B; font-weight: 600; text-decoration: none;">Se déconnecter</a>
     </div>
 </div>
 
 <script>
-    // ... (ton script de validation existant)
+    const form = document.getElementById('profile-form');
+    
+    function showError(fieldId, message) {
+        const group = document.getElementById('group-' + fieldId);
+        const errorDiv = document.getElementById('error-' + fieldId);
+        if (group) group.classList.add('has-error');
+        if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    }
+    
+    function clearError(fieldId) {
+        const group = document.getElementById('group-' + fieldId);
+        const errorDiv = document.getElementById('error-' + fieldId);
+        if (group) group.classList.remove('has-error');
+        if (errorDiv) errorDiv.style.display = 'none';
+    }
+
+    form.addEventListener('submit', function(e) {
+        // Réinitialiser les erreurs
+        document.querySelectorAll('.form-group').forEach(g => g.classList.remove('has-error'));
+        document.querySelectorAll('.error-text').forEach(e => e.style.display = 'none');
+        
+        let isValid = true;
+
+        // Validation du nom
+        const nom = document.getElementById('nom').value.trim();
+        if (nom === '') {
+            showError('nom', 'Le nom est obligatoire.');
+            isValid = false;
+        }
+
+        // Validation de l'email
+        const email = document.getElementById('email').value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (email === '') {
+            showError('email', 'L\'email est obligatoire.');
+            isValid = false;
+        } else if (!emailRegex.test(email)) {
+            showError('email', 'Format d\'email invalide.');
+            isValid = false;
+        }
+
+        // Validation du changement de mot de passe
+        const oldPassword = document.getElementById('old_password').value;
+        const newPassword = document.getElementById('new_password').value;
+        
+        if (newPassword !== '' && oldPassword === '') {
+            showError('old_password', 'Veuillez saisir votre ancien mot de passe pour le changer.');
+            isValid = false;
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+        }
+    });
+
+    // Effacer les erreurs quand on tape
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', function() {
+            clearError(this.id);
+        });
+    });
 </script>
 {% endblock %}

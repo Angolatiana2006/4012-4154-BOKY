@@ -1,0 +1,44 @@
+{% extends "layout.twig" %}
+
+{% block title %}Mes préférences - Bibliothèque{% endblock %}
+
+{% block content %}
+<div class="auth-container wide" style="max-width: 500px;">
+    <div class="header-title">Mes <span>Préférences</span></div>
+
+    {% if app.request.query.get('success') %}
+        <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #34D399;">
+            Vos préférences ont été enregistrées avec succès !
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div style="background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #F87171;">
+            {{ error|raw }}
+        </div>
+    {% endif %}
+
+    <form action="/profil/preferences" method="POST" id="prefs-form">
+        <div class="form-group">
+            <label for="language">Langue de l'interface</label>
+            <select name="language" id="language" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+                <option value="fr" {{ preferences.language == 'fr' ? 'selected' : '' }}>Français</option>
+                <option value="en" {{ preferences.language == 'en' ? 'selected' : '' }}>English</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" name="notifications" value="1" {{ preferences.notifications_enabled == 1 ? 'checked' : '' }} style="width: auto; margin: 0;">
+                Recevoir des notifications par e-mail
+            </label>
+        </div>
+
+        <button type="submit" class="btn-primary">Enregistrer mes préférences</button>
+    </form>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="/profil" style="color: var(--text-muted); text-decoration: none; font-size: 14px;">Retour à mon profil</a>
+    </div>
+</div>
+{% endblock %}

@@ -5,6 +5,9 @@ namespace App\Controller;
 
 use App\Services\Auth;
 use App\Services\ProfilService;
+use App\Services\PreferenceService;
+use App\Model\PreferenceModel;
+use flight\database\SimplePdo; // <-- Ajout
 use flight\Engine;
 use flight\Session;
 
@@ -14,13 +17,15 @@ class ProfilController
     private ProfilService $service;
     private Engine $app;
     private Session $session;
+    private SimplePdo $db; // <-- Ajout
 
-    public function __construct(Auth $auth, ProfilService $service, Engine $app, Session $session)
+    public function __construct(Auth $auth, ProfilService $service, Engine $app, Session $session, SimplePdo $db)
     {
         $this->auth = $auth;
         $this->service = $service;
         $this->app = $app;
         $this->session = $session;
+        $this->db = $db; // <-- Ajout
     }
 
     public function index()
@@ -34,12 +39,11 @@ class ProfilController
         ]);
     }
 
-        public function update()
+    public function update()
     {
         $user = $this->auth->getUser();
         $requestData = $this->app->request()->data;
 
-        // On convertit l'objet en tableau associatif
         $data = [
             'nom' => $requestData->nom ?? '',
             'email' => $requestData->email ?? '',
@@ -54,7 +58,6 @@ class ProfilController
         );
 
         if (!$result['success']) {
-            // Réafficher le formulaire avec les erreurs et les données saisies
             $this->app->render('auth/profil.twig', [
                 'user_data' => (object) [
                     'nom' => $requestData->nom ?? '',
@@ -66,20 +69,53 @@ class ProfilController
             return;
         }
 
-        // Mettre à jour la session
         $sessionUser = $this->auth->getUser();
         $sessionUser['nom'] = $result['data']['nom'];
         $sessionUser['email'] = $result['data']['email'];
         $this->session->set('user', $sessionUser);
 
-        // Si le mot de passe a été changé, on déconnecte et on redirige vers login
         if (!empty($data['new_password'])) {
             $this->auth->logout();
             $this->app->redirect('/login?updated=1');
             return;
         }
 
-        // Sinon, on reste sur le profil avec un message de succès
         $this->app->redirect('/profil?success=1');
+    }
+
+    // Affiche la page des préférences
+    public function showPreferences()
+    {
+        $user = $this->auth->getUser();
+        
+        $prefService = new PreferenceService(new PreferenceModel($this->db));
+        $preferences = $prefService->getUserPreferences($user['id']);
+
+        $this->app->render('auth/preferences.twig', [
+            'preferences' => $preferences,
+            'show_header' => true
+        ]);
+    }
+
+    // Enregistre les préférences
+    public function savePreferences()
+    {
+        $user = $this->auth->getUser();
+        $requestData = $this->app->request()->data;
+
+        $prefService = new PreferenceService(new PreferenceModel($this->db));
+        $result = $prefService->updatePreferences($user['id'], (array) $requestData);
+
+        if (!$result['success']) {
+            $preferences = $prefService->getUserPreferences($user['id']);
+            $this->app->render('auth/preferences.twig', [
+                'preferences' => $preferences,
+                'error' => implode("<br>", $result['errors']),
+                'show_header' => true
+            ]);
+            return;
+        }
+
+        $this->app->redirect('/profil/preferences?success=1');
     }
 }

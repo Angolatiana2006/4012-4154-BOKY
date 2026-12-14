@@ -164,6 +164,20 @@ Flight::route('POST /profil', function() {
     $controller->update();
 });
 
+Flight::route('GET /profil/preferences', function() {
+    $auth = Flight::make(\App\Services\Auth::class);
+    if (!$auth->isLoggedIn()) { Flight::redirect('/login'); return; }
+    $controller = Flight::make(\App\Controller\ProfilController::class);
+    $controller->showPreferences();
+});
+
+Flight::route('POST /profil/preferences', function() {
+    $auth = Flight::make(\App\Services\Auth::class);
+    if (!$auth->isLoggedIn()) { Flight::redirect('/login'); return; }
+    $controller = Flight::make(\App\Controller\ProfilController::class);
+    $controller->savePreferences();
+});
+
 // --- ROUTES VISITEUR ---
 Flight::route('GET /visiteur', [VisiteurController::class, 'index']);
 Flight::route('GET /livre/@id', [VisiteurController::class, 'details']);
